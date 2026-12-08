@@ -77,10 +77,10 @@
 //! an NE2000 has no business pulling in a TCP stack. Conversion in both
 //! directions lives in [`super::pktkit`].
 
+use ::core::fmt;
 use alloc::collections::{BTreeMap, VecDeque};
 use alloc::string::String;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::error::{Error, Result};
 use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
@@ -580,9 +580,9 @@ impl NetLink for NetPort {
 ///
 /// ```no_run
 /// # use std::sync::Arc;
-/// # use rsemu::core::record::Recorder;
-/// # use rsemu::dev::net::link::ports;
-/// # fn demo(hosts: &rsemu::core::hosts::HostObjects, recorder: &Recorder) -> rsemu::Result<()> {
+/// # use rsemu_core::record::Recorder;
+/// # use rsemu_dev_platform::net::link::ports;
+/// # fn demo(hosts: &rsemu_core::hosts::HostObjects, recorder: &Recorder) -> rsemu_core::Result<()> {
 /// let port = ports::open(hosts, "net0")?;
 /// recorder.register(ports::channel("net0"), ports::sink(&port))?;
 /// # Ok(())
@@ -618,7 +618,7 @@ pub mod ports {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of host object already holds
+    /// [`crate::core::Error::Config`] if another kind of host object already holds
     /// that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<NetPort>> {
         hosts.open(KIND, name, NetPort::new)
@@ -668,7 +668,7 @@ pub mod ports {
     /// means something that is not a [`NetPort`] is filed under `netdev` — two
     /// modules claiming one kind name, which the seal reports rather than
     /// guesses at.
-    fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+    fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
         Some(sink(&Arc::clone(object).downcast::<NetPort>().ok()?))
     }
 

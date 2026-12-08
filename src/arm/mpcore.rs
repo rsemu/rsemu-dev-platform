@@ -91,12 +91,12 @@
 //!   true — at a write that arms it, or at the tick the counter crosses it —
 //!   and does not re-raise the flag while it merely stays true.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};
@@ -837,7 +837,7 @@ impl Registers {
         // Any register write other than the second word breaks the disable
         // sequence (DDI 0407 §4.2.1: the two words must be written
         // consecutively).
-        let disarming = core::mem::replace(&mut bank.wd_disarming, false);
+        let disarming = ::core::mem::replace(&mut bank.wd_disarming, false);
         match offset {
             // "Writing to the Load Register also sets the Counter Register"
             // — for both blocks, and in watchdog mode that is the kick.

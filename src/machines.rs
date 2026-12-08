@@ -22,7 +22,7 @@ pub static A64_MINI: CatalogEntry = CatalogEntry {
     name: "a64-mini",
     summary: "a minimal AArch64 board: 1 GHz, a flat 64-bit physical space, a boot ROM, DRAM",
     media: &["firmware"],
-    source: include_str!("../../../machines/a64-mini.machine"),
+    source: include_str!("../machines/a64-mini.machine"),
 };
 
 /// The AArch64 `virt` board, when this build has a core and the board's chips.
@@ -41,7 +41,7 @@ pub static ARM64_VIRT: CatalogEntry = CatalogEntry {
     // block device's platter for one that finds it on a disk instead; unbound
     // means no ramdisk and a blank disk of the machine file's `storage` size.
     media: &["kernel", "initrd", "disk"],
-    source: include_str!("../../../machines/arm64-virt.machine"),
+    source: include_str!("../machines/arm64-virt.machine"),
 };
 
 /// The same board with a second processor.
@@ -58,7 +58,7 @@ pub static ARM64_VIRT_SMP: CatalogEntry = CatalogEntry {
     name: "arm64-virt-smp",
     summary: "AArch64 `virt` with two Cortex-A53-class cores, brought up off a spin table",
     media: &["kernel", "initrd", "disk"],
-    source: include_str!("../../../machines/arm64-virt-smp.machine"),
+    source: include_str!("../machines/arm64-virt-smp.machine"),
 };
 
 /// A bare ARM926EJ-S SoC skeleton, when this build has an A-profile core.
@@ -76,7 +76,7 @@ pub static ARM926: CatalogEntry = CatalogEntry {
     name: "arm926",
     summary: "a bare ARM926EJ-S SoC skeleton: ARMv5TE core, boot ROM, DRAM, one peripheral window",
     media: &["firmware"],
-    source: include_str!("../../../machines/arm926.machine"),
+    source: include_str!("../machines/arm926.machine"),
 };
 
 /// A minimal Z80 board with an NE2000 on its port bus, when this build has
@@ -92,7 +92,7 @@ pub static NE2K_MINI: CatalogEntry = CatalogEntry {
     name: "ne2k-mini",
     summary: "a minimal Z80 board with an NE2000 Ethernet card on its port bus",
     media: &["firmware"],
-    source: include_str!("../../../machines/ne2k-mini.machine"),
+    source: include_str!("../machines/ne2k-mini.machine"),
 };
 
 /// The RISC-V `virt` board, when this build has a hart and the board's chips.
@@ -114,7 +114,7 @@ pub static RISCV_VIRT: CatalogEntry = CatalogEntry {
     // each: blank flash, no initrd, a disk of zeroes. `rsemu run` binds them
     // empty so nobody has to say so.
     media: &["firmware", "flash0", "flash1", "initrd", "disk"],
-    source: include_str!("../../../machines/riscv-virt.machine"),
+    source: include_str!("../machines/riscv-virt.machine"),
 };
 
 /// The same board with a second hart.
@@ -132,7 +132,7 @@ pub static RISCV_VIRT_SMP: CatalogEntry = CatalogEntry {
     name: "riscv-virt-smp",
     summary: "RISC-V `virt` with two RV64GC harts, brought up through SBI HSM",
     media: &["firmware", "flash0", "flash1", "initrd", "disk"],
-    source: include_str!("../../../machines/riscv-virt-smp.machine"),
+    source: include_str!("../machines/riscv-virt-smp.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

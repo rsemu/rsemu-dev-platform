@@ -74,9 +74,9 @@
 //! [`L2Device::send`], which is above the `std` line and outside the scheduler
 //! entirely. Nothing under `dev/` names `std::thread` (`CLAUDE.md`).
 
+use ::core::fmt;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use pktkit::{Frame, L2Device, L2Handler};
 

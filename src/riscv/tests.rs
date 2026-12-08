@@ -1581,7 +1581,7 @@ fn firmware_from_the_environment_reaches_its_console() {
     let window = script
         .iter()
         .map(|(marker, _)| marker.len())
-        .chain(core::iter::once(stop_at.len()))
+        .chain(::core::iter::once(stop_at.len()))
         .max()
         .unwrap_or(0)
         .max(1);
@@ -1686,7 +1686,7 @@ fn prop_bytes<'a>(dtb: &'a [u8], name: &str, prop: &str) -> Option<&'a [u8]> {
     let off_strings = word(12) as usize;
     let name_at = |at: usize| -> &str {
         let end = dtb[at..].iter().position(|b| *b == 0).unwrap_or(0) + at;
-        core::str::from_utf8(&dtb[at..end]).unwrap_or("")
+        ::core::str::from_utf8(&dtb[at..end]).unwrap_or("")
     };
 
     let mut at = off_struct;

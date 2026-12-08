@@ -8,6 +8,103 @@
 //! compiled for every member, so its `register` lives here, always compiled,
 //! with one `#[cfg]` arm per component.
 
+#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+extern crate alloc;
+
+// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
+// moved out of the rsemu monolith and still names `crate::core::…`,
+// `crate::dev::…` and so on; these resolve those paths to the crates that
+// hold them now. Transitional: the paths can be rewritten to the direct form
+// at leisure.
+#[allow(unused_imports)]
+use rsemu_bus as bus;
+#[allow(unused_imports)]
+use rsemu_core as core;
+#[allow(unused_imports)]
+use rsemu_core::host;
+#[allow(unused_imports)]
+use rsemu_core::machine;
+#[allow(unused_imports)]
+pub(crate) mod cpu {
+    #[cfg(feature = "rsemu-cpu-arm")]
+    pub(crate) use rsemu_cpu_arm as arm;
+    #[cfg(feature = "rsemu-cpu-riscv")]
+    pub(crate) use rsemu_cpu_riscv as riscv;
+    #[cfg(feature = "rsemu-cpu-z80")]
+    pub(crate) use rsemu_cpu_z80 as z80;
+}
+#[allow(unused_imports)]
+pub(crate) mod dev {
+    pub(crate) use crate as platform;
+    #[cfg(feature = "dev-arm")]
+    pub(crate) use crate::arm;
+    #[cfg(any(feature = "dev-rp2350", feature = "dev-k210"))]
+    pub(crate) use crate::dw_apb_i2c;
+    #[cfg(feature = "dev-linux-printk")]
+    pub(crate) use crate::linux_printk;
+    #[cfg(feature = "dev-linuxboot")]
+    pub(crate) use crate::linuxboot;
+    #[cfg(feature = "dev-net")]
+    pub(crate) use crate::net;
+    #[cfg(feature = "dev-riscv")]
+    pub(crate) use crate::riscv;
+    #[cfg(feature = "dev-uart-ns16550")]
+    pub(crate) use crate::uart;
+    #[cfg(feature = "dev-virtio")]
+    pub(crate) use crate::virtio;
+    #[cfg(feature = "dev-watchdog-pin")]
+    pub(crate) use crate::watchdog;
+    pub(crate) use rsemu_core::dev::*;
+    pub(crate) use rsemu_core::dt::fdt;
+    #[cfg(feature = "rsemu-dev-storage")]
+    pub(crate) use rsemu_dev_storage as storage;
+    #[cfg(feature = "rsemu-dev-storage")]
+    pub(crate) use rsemu_dev_storage::*;
+}
+
+#[cfg(feature = "dev-riscv")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-riscv")))]
+pub mod riscv;
+
+#[cfg(feature = "dev-arm")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-arm")))]
+pub mod arm;
+
+#[cfg(feature = "dev-virtio")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-virtio")))]
+pub mod virtio;
+
+#[cfg(feature = "dev-uart-ns16550")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-uart-ns16550")))]
+pub mod uart;
+
+// The Synopsys `DW_apb_i2c` controller both of those chips carry.
+//
+// Not API: `pub` because the RP2 and K210 families build their I²C classes
+// on it, and those are separate crates once the families are split
+// (`docs/split/design.md` §4). Its home is the platform family.
+#[cfg(any(feature = "dev-rp2350", feature = "dev-k210"))]
+#[doc(hidden)]
+pub mod dw_apb_i2c;
+
+#[cfg(feature = "dev-watchdog-pin")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-watchdog-pin")))]
+pub mod watchdog;
+
+#[cfg(feature = "dev-linuxboot")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-linuxboot")))]
+pub mod linuxboot;
+
+#[cfg(feature = "dev-linux-printk")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-linux-printk")))]
+pub mod linux_printk;
+
+#[cfg(feature = "dev-net")]
+#[cfg_attr(docsrs, doc(cfg(feature = "dev-net")))]
+pub mod net;
+
 pub mod machines;
 
 /// Register the `dev-platform` components this build has with a

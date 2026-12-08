@@ -50,7 +50,7 @@ fn bench(cpus: usize) -> Bench {
     let ids = WireIdAllocator::new();
     let mut probes = Vec::new();
     for cpu in 0..cpus {
-        let set: [Arc<Probe>; 4] = core::array::from_fn(|_| Arc::new(Probe::default()));
+        let set: [Arc<Probe>; 4] = ::core::array::from_fn(|_| Arc::new(Probe::default()));
         for (pin, probe) in set.iter().enumerate() {
             let src = ids.alloc();
             let wire = Wire::builder()

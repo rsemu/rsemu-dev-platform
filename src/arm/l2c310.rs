@@ -45,11 +45,11 @@
 //! class was written for (the Renesas R-Car H1, a 2011 part) were taped out.
 //! Any release the TRM's appendix lists can be asked for instead.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::String;
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

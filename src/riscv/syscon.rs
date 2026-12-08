@@ -29,10 +29,10 @@
 //! same name, and the two meet. A machine that names no signal still works —
 //! it just has nobody listening.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};
@@ -136,7 +136,7 @@ pub mod signals {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of host object is already open
+    /// [`crate::core::Error::Config`] if another kind of host object is already open
     /// under that name, which is a collision between two host modules rather
     /// than anything a machine file can cause.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Signal>> {

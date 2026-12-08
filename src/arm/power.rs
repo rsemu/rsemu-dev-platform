@@ -134,7 +134,7 @@ pub mod signals {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of host object is already open
+    /// [`crate::core::Error::Config`] if another kind of host object is already open
     /// under that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Signal>> {
         hosts.open(KIND, name, Signal::new)

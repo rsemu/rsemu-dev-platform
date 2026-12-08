@@ -89,13 +89,13 @@
 //! re-entrancy contract and is what stops a claim from re-entering the
 //! distributor through the core it just interrupted.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{BusError, Error, Result};
@@ -1069,7 +1069,7 @@ impl Registers {
 /// that refused the byte gives a kernel an external abort in
 /// `gic_set_affinity` the first time it opens its own console. That is where
 /// this range came from.
-const BYTE_ACCESSIBLE: core::ops::Range<u64> = 0x400..0xc00;
+const BYTE_ACCESSIBLE: ::core::ops::Range<u64> = 0x400..0xc00;
 
 impl MemOps for Registers {
     fn read(&self, offset: u64, dst: &mut [u8], attrs: MemAttrs) -> MemResult {

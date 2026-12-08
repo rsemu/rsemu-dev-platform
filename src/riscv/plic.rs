@@ -39,13 +39,13 @@
 //! records which [`WireId`] arrived on which pin, and
 //! [`dt`](super::dt) joins the two. See [`DtSource::dt_plic_source`].
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::ToString;
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{BusError, Error, Result};

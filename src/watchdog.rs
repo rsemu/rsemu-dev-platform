@@ -29,11 +29,11 @@
 //! The countdown is lazily advanced (`ROADMAP.md` §4.2): the device schedules
 //! only its deadline and costs nothing between edges.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{Error, Result};

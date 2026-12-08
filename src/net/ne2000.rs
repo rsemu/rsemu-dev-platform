@@ -75,12 +75,12 @@
 //!   `CNTR0`-`CNTR2` count only what this model can see — frames dropped for
 //!   want of ring space are not, because an overflow stops the receiver.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};
@@ -543,7 +543,7 @@ impl Registers {
     /// *DP8390D*, "Register Descriptions" (RCR) and "Multicast Address
     /// Filtering". Order matters: monitor mode counts everything the filter
     /// would have accepted, so the filter runs first.
-    fn accepts(state: &State, par: MacAddr, frame: &[u8]) -> core::result::Result<bool, Reject> {
+    fn accepts(state: &State, par: MacAddr, frame: &[u8]) -> ::core::result::Result<bool, Reject> {
         if (frame.len() as u64) < MIN_FRAME_LEN && state.rcr & RCR_AR == 0 {
             return Err(Reject::Runt);
         }
@@ -941,7 +941,7 @@ impl Registers {
         {
             let mut state = self.state.lock();
             let tick = state.tick;
-            let mem = core::mem::take(&mut state.mem);
+            let mem = ::core::mem::take(&mut state.mem);
             *state = State::new();
             // Reset is a pin, not a power cycle: the buffer RAM keeps whatever
             // was in it, and the device keeps its place in virtual time.

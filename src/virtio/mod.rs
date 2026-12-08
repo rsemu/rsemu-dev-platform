@@ -27,11 +27,11 @@ pub mod mmio;
 pub mod queue;
 pub mod rng;
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, Export, ExportId, PropertySpec};
 use crate::core::error::Result;

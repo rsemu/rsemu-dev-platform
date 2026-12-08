@@ -36,10 +36,10 @@
 // only through a class with pins; a build with just the K210's has none.
 #![cfg_attr(not(feature = "dev-rp2350"), allow(dead_code))]
 
+use ::core::fmt;
 use alloc::collections::VecDeque;
 use alloc::string::ToString;
 use alloc::sync::Arc;
-use core::fmt;
 
 use crate::bus::i2c::{
     Ack, Address, BYTE_HALF_PERIODS, Direction, GENERAL_CALL, I2cBus, START_HALF_PERIODS,
@@ -881,7 +881,7 @@ impl State {
             return;
         }
         if self.rx.len() < self.cfg.depth {
-            let first = if core::mem::take(&mut self.first_rx) {
+            let first = if ::core::mem::take(&mut self.first_rx) {
                 DATA_FIRST
             } else {
                 0
@@ -1488,7 +1488,7 @@ impl State {
             self.slave.release(SlavePhase::Ignore);
             return;
         }
-        if core::mem::take(&mut self.slave.ten_second) {
+        if ::core::mem::take(&mut self.slave.ten_second) {
             if byte == self.sar as u8 {
                 matched = true;
                 self.slave.ten_matched = true;
@@ -1534,7 +1534,7 @@ impl State {
             self.slave.phase = SlavePhase::Ignore;
             return;
         }
-        let first = if core::mem::take(&mut self.slave.first) {
+        let first = if ::core::mem::take(&mut self.slave.first) {
             DATA_FIRST
         } else {
             0

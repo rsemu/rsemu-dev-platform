@@ -47,12 +47,12 @@
 //! the work is **iterative, not recursive**, exactly as `dev/nvme`'s doorbell
 //! engine is: the transport's notify path argues it where it bites.
 
+use ::core::fmt;
+use ::core::sync::atomic::{self, AtomicBool, AtomicU64};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::fmt;
-use core::sync::atomic::{self, AtomicBool, AtomicU64};
 
 use crate::core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

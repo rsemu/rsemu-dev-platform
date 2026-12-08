@@ -529,10 +529,7 @@ fn a_program_prints_through_the_pl011() {
 
 /// `SYSTEM_OFF`, which is the only way a headless test ends on purpose.
 fn poweroff(p: &mut Program) {
-    p.extend(load32(
-        0,
-        super::super::super::cpu::arm::a64::psci::fid::SYSTEM_OFF,
-    ));
+    p.extend(load32(0, crate::cpu::arm::a64::psci::fid::SYSTEM_OFF));
     p.push(SMC0);
     p.push(b(0));
 }

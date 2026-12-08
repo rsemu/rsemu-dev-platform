@@ -56,11 +56,11 @@
 //! The ARM Architecture Reference Manual for the encodings, and the guest's own
 //! symbol tables for the addresses. No kernel source.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
 use crate::core::error::{Error, Result};
