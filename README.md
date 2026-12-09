@@ -1,5 +1,10 @@
 # rsemu-dev-platform
 
+[![CI](https://github.com/rsemu/rsemu-dev-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/rsemu/rsemu-dev-platform/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/rsemu-dev-platform.svg)](https://crates.io/crates/rsemu-dev-platform)
+[![docs.rs](https://img.shields.io/docsrs/rsemu-dev-platform)](https://docs.rs/rsemu-dev-platform)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Platform devices for the rsemu emulator: RISC-V CLINT/PLIC, ARM GIC/PL011, virtio, 16550, Linux boot, networking.
 
 Part of [rsemu](https://github.com/rsemu/rsemu), a multiplatform emulator in
