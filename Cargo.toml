@@ -34,12 +34,12 @@ exclude = [
 ]
 
 [dependencies]
-rsemu-core = { version = "0.1", default-features = false }
-rsemu-bus = { version = "0.1", default-features = false }
-rsemu-cpu-z80 = { version = "0.1", default-features = false, optional = true }
-rsemu-cpu-riscv = { version = "0.1", default-features = false, optional = true }
-rsemu-cpu-arm = { version = "0.1", default-features = false, optional = true }
-rsemu-dev-storage = { version = "0.1", default-features = false, optional = true }
+rsemu-core = { version = "0.2", default-features = false }
+rsemu-bus = { version = "0.2", default-features = false }
+rsemu-cpu-z80 = { version = "0.2", default-features = false, optional = true }
+rsemu-cpu-riscv = { version = "0.2", default-features = false, optional = true }
+rsemu-cpu-arm = { version = "0.2", default-features = false, optional = true }
+rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 pktkit = { version = "0.1.3", default-features = false, optional = true }
 
 [features]
