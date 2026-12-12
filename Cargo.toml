@@ -49,6 +49,9 @@ pktkit = { version = "0.1.3", default-features = false, optional = true }
 # this crate's `machine-*` features.
 rsemu-cpu-arm = { version = "0.2", default-features = false, features = ["std", "cpu-arm-a64-lift", "jit", "jit-x86", "jit-arm64"] }
 rsemu-cpu-riscv = { version = "0.2", default-features = false, features = ["std", "cpu-riscv-lift", "jit", "jit-x86", "jit-arm64"] }
+# The gdbstub's target, which `arm926_board` reads a virtual address through
+# with the MMU on.
+rsemu-host = { version = "0.2", features = ["gdb"] }
 
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
