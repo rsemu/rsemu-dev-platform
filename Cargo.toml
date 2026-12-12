@@ -47,11 +47,16 @@ pktkit = { version = "0.1.3", default-features = false, optional = true }
 # the host code generators. They are features of the CPU crates rather than of
 # this one, so the benchmarks name them here; the boards themselves come from
 # this crate's `machine-*` features.
-rsemu-cpu-arm = { version = "0.2", default-features = false, features = ["std", "cpu-arm-a64-lift", "jit", "jit-x86", "jit-arm64"] }
+rsemu-cpu-arm = { version = "0.2", default-features = false, features = ["std", "cpu-arm-a64-lift", "jit", "jit-x86", "jit-arm64", "cpu-arm-aprofile", "cpu-arm-aprofile-vfp"] }
 rsemu-cpu-riscv = { version = "0.2", default-features = false, features = ["std", "cpu-riscv-lift", "jit", "jit-x86", "jit-arm64"] }
 # The gdbstub's target, which `arm926_board` reads a virtual address through
 # with the MMU on.
 rsemu-host = { version = "0.2", features = ["gdb"] }
+# What the integration tests' boards place beside this crate's devices (see
+# tests/common/mod.rs): `a9-private`'s Cortex-A9 with its VFP (the
+# `cpu-arm-aprofile*` features above), and the CFI flash it and `riscv-virt`
+# boot from.
+rsemu-dev-storage = { version = "0.2", default-features = false, features = ["std", "dev-flash-cfi"] }
 
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the

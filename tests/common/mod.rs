@@ -2,8 +2,11 @@
 //! from, under the names the rsemu umbrella crate gives it.
 //!
 //! These files came from rsemu's `tests/`, where `rsemu::machine::catalog`
-//! composed every family in the build. Here the catalog is this crate's, whose
-//! boards register the cores they name.
+//! composed every family in the build. Here the catalog is this crate, which
+//! registers the cores and the storage family its boards' descriptions name,
+//! plus those same families registered outright: `a9-private`, a test board,
+//! places a Cortex-A9 and a CFI flash without any shipped board's feature
+//! having pulled them in.
 //! `machine` below is rsemu-core's module with that catalog added, so a
 //! moved file changes its `rsemu::` prefix and nothing else.
 
@@ -15,13 +18,13 @@ pub mod machine {
     pub use rsemu_core::machine::*;
 
     /// The composed catalog: the free functions rsemu's
-    /// `machine::catalog` has, over the families these tests need.
+    /// `machine::catalog` has, over the families this crate's tests need.
     pub mod catalog {
         use rsemu_core::Registry;
         use rsemu_core::Result;
         use rsemu_core::machine::{Bindings, BuildOptions, Catalog, CatalogEntry, ClassTable};
 
-        /// Every family these tests' boards name.
+        /// Every family the tests' boards name.
         ///
         /// # Errors
         ///
@@ -29,6 +32,9 @@ pub mod machine {
         pub fn compose() -> Result<Catalog> {
             let mut c = Catalog::new();
             rsemu_dev_platform::register(&mut c)?;
+            rsemu_cpu_arm::register(&mut c)?;
+            rsemu_cpu_riscv::register(&mut c)?;
+            rsemu_dev_storage::register(&mut c)?;
             Ok(c)
         }
 
