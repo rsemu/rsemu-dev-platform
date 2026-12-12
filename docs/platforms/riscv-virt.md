@@ -15,7 +15,7 @@ operating system.
 > guest time that buys the same work today. Ratios, host-instruction
 > counts, per-block figures and hashes taken over a *guest-side* window
 > are unaffected.
-> [`../techniques/execution-budgets.md`](../techniques/execution-budgets.md)
+> [`../techniques/execution-budgets.md`](https://github.com/rsemu/rsemu-core/blob/master/docs/techniques/execution-budgets.md)
 > has the mechanism and the measurement.
 
 ## Why this board
@@ -30,13 +30,13 @@ hidden convention to reverse-engineer.
 
 | Component | Source |
 | --- | --- |
-| Hart (RV64GC) | [`../cpu/riscv.md`](../cpu/riscv.md) |
+| Hart (RV64GC) | [`../cpu/riscv.md`](https://github.com/rsemu/rsemu-cpu-riscv/blob/master/docs/cpu/riscv.md) |
 | CLINT (timer + software interrupts) | RISC-V privileged spec; `mtime`/`mtimecmp` semantics |
 | PLIC (external interrupts) | [RISC-V PLIC specification](https://github.com/riscv/riscv-plic-spec) |
 | SBI (firmware interface) | [riscv-sbi-doc](https://github.com/riscv-non-isa/riscv-sbi-doc) |
 | Firmware | [OpenSBI](https://github.com/riscv-software-src/opensbi) — **BSD-2-Clause**, readable and usable |
 | 16550 UART | [`../devices/network-input.md`](../devices/network-input.md) and the National Semiconductor PC16550D datasheet |
-| virtio-mmio | [`../buses/virtio.md`](../buses/virtio.md) |
+| virtio-mmio | [`../buses/virtio.md`](https://github.com/rsemu/rsemu-bus/blob/master/docs/buses/virtio.md) |
 | Device tree | [Devicetree Specification](https://www.devicetree.org/specifications/) |
 
 ## Implementation notes
@@ -53,7 +53,7 @@ hidden convention to reverse-engineer.
   not a counter the hart owns, and before that line existed `rdtime` read zero
   — which every kernel that takes its clocksource from it turns into an
   immediately-expired deadline and a live-lock. The wiring is
-  [`Device::export`](../../src/core/device.rs), and it is named explicitly
+  [`Device::export`](https://github.com/rsemu/rsemu-core/blob/master/src/device.rs), and it is named explicitly
   rather than searched for. What travels along it is a
   `core::sched::LiveCounter` rather than a bare cell, so the hart reads
   `mtime` **at its own position** when an instruction reads `time` — see
@@ -70,14 +70,14 @@ $ rsemu run riscv-virt --media firmware=fw_payload.bin -p engine=jit
 
 - **`interp`** — the interpreter, and the oracle everything else is measured
   against. The default.
-- **`jit`** — the translation runtime in [`src/jit`](../../src/jit): guest
+- **`jit`** — the translation runtime in [`src/jit`](https://github.com/rsemu/rsemu-jit/tree/master/src): guest
   instructions lifted into IR blocks by
-  [`cpu::riscv::lift`](../../src/cpu/riscv/lift.rs), cached under
+  [`cpu::riscv::lift`](https://github.com/rsemu/rsemu-cpu-riscv/blob/master/src/lift.rs), cached under
   `(pc, physical page)`, executed by the portable IR backend. Runs everywhere
   the crate does.
 - **`jit-host`** — the same runtime with the **host code generator** attached,
   so blocks are lowered to machine code by
-  [`jit::x86`](../../src/jit/x86) on x86-64 Linux in a build with `jit-x86`.
+  [`jit::x86`](https://github.com/rsemu/rsemu-jit/tree/master/src/x86) on x86-64 Linux in a build with `jit-x86`.
   Anywhere else it falls back to `jit`'s backend and answers identically.
 
 All three are **indistinguishable to the guest**, cycle counts included, and
@@ -148,7 +148,7 @@ the wrong number to quote on its own. Under callgrind, which is
 host-CPU-independent, `Hart::advance` taken inclusively — emulation and nothing
 else — went from 7.37 G host instructions to 5.25 G over three seconds of this
 boot, **28.7% fewer**.
-[`src/cpu/riscv/engine.rs`](../../src/cpu/riscv/engine.rs) has the reasoning and
+[`src/cpu/riscv/engine.rs`](https://github.com/rsemu/rsemu-cpu-riscv/blob/master/src/engine.rs) has the reasoning and
 the measurements behind every one of those claims, including what it costs to
 keep the engines identical, and `src/jit/fast.rs` has the argument for why a
 *paged* hart may publish a plan at all — and what a **store** plan promises on
@@ -207,7 +207,7 @@ a block is, and that workload's blocks retire 3.18 guest instructions against
 `pc64`'s 4.79 and `arm64-virt`'s 6.44 — the same ordering as the savings,
 −0.73%, −2.57% and −4.74%. A workload with longer blocks would be worth more
 here, and the thing that would lengthen them was named in
-[`src/cpu/riscv/lift.rs`](../../src/cpu/riscv/lift.rs) — a store ended every
+[`src/cpu/riscv/lift.rs`](https://github.com/rsemu/rsemu-cpu-riscv/blob/master/src/lift.rs) — a store ended every
 block on this core, which A64 stopped doing in the same round and gained 14.6%
 by. That is the next section, and it is worth **more** here for exactly the
 reason this one is worth less.
@@ -273,7 +273,7 @@ resolved to, `Host::note_writes` already walks every store's guest-physical
 page into `jit::DirtyPages`, and `Host::spent` is one comparison of `Exec::used`
 against the run's allowance that `Host::hand_back` can already force.
 
-[`lift::Smc::HostGuard`](../../src/cpu/riscv/lift.rs) is therefore what x86's
+[`lift::Smc::HostGuard`](https://github.com/rsemu/rsemu-cpu-riscv/blob/master/src/lift.rs) is therefore what x86's
 in-block guard is *for* without being what x86 emits: the comparison happens in
 the host, between two physical pages, and costs no IR at all. `cpu::x86::lift`
 has to express it over **linear** addresses because that is the only address
@@ -478,7 +478,7 @@ Sv39 root table mapped over a device, a loop whose `sfence.vma` makes both of
 its pages cold on every pass, and a sweep over which walk raises. Before it,
 `mepc` read `0x4` where the interpreter read `0xc`.
 
-**What it cost.** Callgrind, over `benches/jit_dispatch --smoke`, with
+**What it cost.** Callgrind, over `rsemu-jit/benches/jit_dispatch --smoke`, with
 `Exec::step` as the control row — the interpreter shares no code with any of
 this, and callgrind counts instructions rather than time, so a control row that
 does not move says the instrument is exact rather than merely quiet.
@@ -507,16 +507,16 @@ interpreter's own `Exec::pending_interrupt` per load that reaches
 Measured under callgrind, because the host was carrying a load average of
 thirty and the wall-clock spread between two runs of the *unmodified* binary
 was larger than the effect: `Hart::advance` taken inclusively over the whole of
-`benches/jit_dispatch --smoke` went from 1 038 017 036 host instructions to
+`rsemu-jit/benches/jit_dispatch --smoke` went from 1 038 017 036 host instructions to
 1 039 145 936, **+0.11%**. A variant carrying a separate `bool` measured
 1 037 957 044, *below* the baseline, so the two bracket it and the honest
 reading is that the cost is under the instrument's resolution on this mix.
 
-That measurement needed a new table. `benches/jit_dispatch`'s original table
+That measurement needed a new table. `rsemu-jit/benches/jit_dispatch`'s original table
 drives `Dispatcher` from a host of its own, so it cannot see
 `cpu::riscv::engine::Host` at all — neither the budget seam nor this one — and
 a number taken from it would have measured nothing. It now has a second table
-in the shape `benches/a64_dispatch` already had: `Hart::run_budget` across six
+in the shape `rsemu-cpu-arm/benches/a64_dispatch` already had: `Hart::run_budget` across six
 quanta, with the `interp` row as a control that shares no code with the change.
 
 ### And the same walk, charged on the wrong side of the budget test
@@ -663,7 +663,7 @@ inlined path is now true of the **topology** half only, and says so.
 access, on the hottest path in the build — which is real, and is not optional:
 the alternative is a `ROADMAP.md` §0 violation a real kernel reaches inside a
 third of a guest second. Priced under callgrind over the whole of
-`benches/jit_dispatch --smoke`, because the host was carrying five other builds
+`rsemu-jit/benches/jit_dispatch --smoke`, because the host was carrying five other builds
 and the wall-clock spread between two runs of the *unmodified* binary is wider
 than this:
 
@@ -675,7 +675,7 @@ than this:
 | the same, with | 1 965 642 048 (**+0.195%**) |
 | the whole program | 21 592 973 890 → 21 596 813 119 (+0.018%) |
 
-`cpu::x86::engine` paid +0.18% for the same pair on `benches/x86_dispatch
+`cpu::x86::engine` paid +0.18% for the same pair on `rsemu-cpu-x86/benches/x86_dispatch
 --smoke`, which is the same order and is what says the number is the mechanism
 rather than this core's arrangement of it.
 
@@ -843,7 +843,7 @@ stretch would then publish nothing at all, and `TickCursor::set`'s deadline —
 the mechanism that delivers a lazily-advanced device's *own* event mid-round —
 would have nothing to fire on.
 
-`benches/jit_dispatch` was run interleaved either side of this, three sittings
+`rsemu-jit/benches/jit_dispatch` was run interleaved either side of this, three sittings
 each, and is **not** the number reported: its untouched control columns —
 `cached`, `+superblock`, `+compiled`, which drive the dispatcher from the
 bench's own `IrHost` and never enter `Exec` — moved by up to +18% and −22%
@@ -960,7 +960,7 @@ The repair is a read path rather than a catch-up. `mtime` is `tick + offset`,
 a pure function of time, so an instruction that reads `time` computes
 `max(CLINT tick, this hart's position in the CLINT's domain) + offset` from
 `core::sched::LiveCounter`, which the CLINT publishes as its
-[`ExportId::TIMEBASE`](../../src/core/device.rs) and the hart holds through
+[`ExportId::TIMEBASE`](https://github.com/rsemu/rsemu-core/blob/master/src/device.rs) and the hart holds through
 `Hart::attach_counter`. The hart's position comes from the read view the
 scheduler arms for the length of every `run` call
 (`TickCursor::tick_in`), converted through the oscillator forest exactly —
@@ -1119,7 +1119,7 @@ the image's size; a 16 GiB disk costs 16 GiB of *disk* and nothing in host
 memory until the guest touches it. Guest writes go into the file, so the next
 run is a reboot of the last one — and a machine snapshot **references** the
 image (flushing it first) rather than copying it, which is what
-[`storage.md`](../buses/storage.md) argues at length.
+[`storage.md`](https://github.com/rsemu/rsemu-bus/blob/master/docs/buses/storage.md) argues at length.
 
 `RSEMU_RISCV_DRIVE` is the same thing for the test harness, with
 `RSEMU_RISCV_DRIVE_NEW=<size>` to create the image and `RSEMU_RISCV_DRIVE_RO`
@@ -1234,7 +1234,7 @@ hart, `Plic::build` allocates `harts × 2` contexts, and both refuse a snapshot
 whose hart count disagrees. There is **no `processors` property on this board
 and no `BindCtx::peer` call anywhere in it.**
 
-The device tree needed nothing either. [`dt.rs`](../../src/dev/riscv/dt.rs)
+The device tree needed nothing either. [`dt.rs`](../../src/riscv/dt.rs)
 takes the hart count from `riscv.boot` and already emitted one `cpu@N` node
 with its own `riscv,cpu-intc` phandle per hart, and one phandle-and-cause pair
 per hart in the CLINT's and the PLIC's `interrupts-extended` — causes 3 and 7
@@ -1450,7 +1450,7 @@ else's file.
 Reachable only under `ThreadingMode::Parallel`, which is opt-in
 (`--threading parallel`) and which no board in `machines/` selects — though a
 machine file now can, with a `threading` statement; see
-[`../techniques/parallel-execution.md`](../techniques/parallel-execution.md).
+[`../techniques/parallel-execution.md`](https://github.com/rsemu/rsemu/blob/master/docs/techniques/parallel-execution.md).
 The argument that `Deterministic` is safe is structural rather than statistical:
 one host thread cannot interleave inside an instruction, and the test's
 one-instruction-quantum run — finer than any quantum the scheduler hands out —

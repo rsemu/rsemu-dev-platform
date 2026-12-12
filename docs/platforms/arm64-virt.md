@@ -1,9 +1,9 @@
 # `arm64-virt` — an AArch64 board a Linux kernel can actually be pointed at
 
 Consumed by [`machines/arm64-virt.machine`](../../machines/arm64-virt.machine),
-[`src/dev/arm`](../../src/dev/arm) and
+[`src/dev/arm`](../../src/arm) and
 [`tests/a64_linux.rs`](../../tests/a64_linux.rs). The core is
-[`cpu.arm.a64`](../../src/cpu/arm/a64); this page is about the board around it.
+[`cpu.arm.a64`](https://github.com/rsemu/rsemu-cpu-arm/tree/master/src/a64); this page is about the board around it.
 
 
 > **Guest-time figures on this page predate the removal of
@@ -17,7 +17,7 @@ Consumed by [`machines/arm64-virt.machine`](../../machines/arm64-virt.machine),
 > guest time that buys the same work today. Ratios, host-instruction
 > counts, per-block figures and hashes taken over a *guest-side* window
 > are unaffected.
-> [`../techniques/execution-budgets.md`](../techniques/execution-budgets.md)
+> [`../techniques/execution-budgets.md`](https://github.com/rsemu/rsemu-core/blob/master/docs/techniques/execution-budgets.md)
 > has the mechanism and the measurement.
 
 ## Why the board exists
@@ -37,14 +37,14 @@ things that were missing:
 
 | | |
 | --- | --- |
-| an interrupt controller | a **GICv2**: a distributor and a CPU interface, [`src/dev/arm/gic.rs`](../../src/dev/arm/gic.rs) |
-| a console | an ARM PrimeCell **PL011**, [`src/dev/arm/pl011.rs`](../../src/dev/arm/pl011.rs) |
-| a firmware interface | **PSCI** over `SMC`, in the core at [`src/cpu/arm/a64/psci.rs`](../../src/cpu/arm/a64/psci.rs), landing on [`src/dev/arm/power.rs`](../../src/dev/arm/power.rs) |
-| a way to describe itself | a **device tree generated from the realized machine**, [`src/dev/arm/dt.rs`](../../src/dev/arm/dt.rs) |
+| an interrupt controller | a **GICv2**: a distributor and a CPU interface, [`src/dev/arm/gic.rs`](../../src/arm/gic.rs) |
+| a console | an ARM PrimeCell **PL011**, [`src/dev/arm/pl011.rs`](../../src/arm/pl011.rs) |
+| a firmware interface | **PSCI** over `SMC`, in the core at [`src/cpu/arm/a64/psci.rs`](https://github.com/rsemu/rsemu-cpu-arm/blob/master/src/a64/psci.rs), landing on [`src/dev/arm/power.rs`](../../src/arm/power.rs) |
+| a way to describe itself | a **device tree generated from the realized machine**, [`src/dev/arm/dt.rs`](../../src/arm/dt.rs) |
 
 A fifth arrived later and is not an AArch64 device at all: a **disk**. The
-board maps two [`virtio`](../buses/virtio.md) MMIO windows —
-[`src/dev/virtio`](../../src/dev/virtio), the same transport and the same two
+board maps two [`virtio`](https://github.com/rsemu/rsemu-bus/blob/master/docs/buses/virtio.md) MMIO windows —
+[`src/dev/virtio`](../../src/virtio), the same transport and the same two
 device models `riscv-virt` uses — so that a kernel on this board can find a
 root filesystem on a block device rather than only in a ramdisk.
 
@@ -255,7 +255,7 @@ what the kernel measured and not what a person waited.
 ## Booting off the disk rather than out of the ramdisk
 
 The board had no block device until virtio moved out from under `dev/riscv/`
-into [`src/dev/virtio`](../../src/dev/virtio) behind `dev-virtio`. It has one
+into [`src/dev/virtio`](../../src/virtio) behind `dev-virtio`. It has one
 now, and the difference is the difference between "a root filesystem the kernel
 unpacked into memory before any driver existed" and "a filesystem on a disk".
 
@@ -330,13 +330,13 @@ same meanings the other two cores give them:
 
 - **`interp`** — the interpreter, and the oracle everything else is measured
   against. The default.
-- **`jit`** — the translation runtime in [`src/jit`](../../src/jit): guest
+- **`jit`** — the translation runtime in [`src/jit`](https://github.com/rsemu/rsemu-jit/tree/master/src): guest
   instructions lifted into IR blocks by
-  [`cpu::arm::a64::lift`](../../src/cpu/arm/a64/lift.rs), cached under
+  [`cpu::arm::a64::lift`](https://github.com/rsemu/rsemu-cpu-arm/blob/master/src/a64/lift.rs), cached under
   `(pc, physical page)`, executed by the portable IR backend. Runs everywhere
   the crate does.
 - **`jit-host`** — the same runtime with the **host code generator** attached,
-  so blocks are lowered to machine code by [`jit::x86`](../../src/jit/x86) on
+  so blocks are lowered to machine code by [`jit::x86`](https://github.com/rsemu/rsemu-jit/tree/master/src/x86) on
   x86-64 Linux in a build with `jit-x86`. Anywhere else it falls back to
   `jit`'s backend and answers identically.
 
@@ -430,7 +430,7 @@ The inlined probes — `ROADMAP.md` §9.1's first mechanism, the software TLB's
 fast path emitted into generated code rather than called into — are worth a
 step of that ratio on their own: before `cpu::arm::a64::mmu`'s `Tlb` had a
 `jit::Tlb` shadow to publish, the same sweep put `jit-host` at 6.92 s and
-2.54×. [`src/cpu/arm/a64/engine.rs`](../../src/cpu/arm/a64/engine.rs) has the
+2.54×. [`src/cpu/arm/a64/engine.rs`](https://github.com/rsemu/rsemu-cpu-arm/blob/master/src/a64/engine.rs) has the
 argument for what a plan may cover on this architecture, and the three things
 that looked as though they might forbid one — address tagging, the two `TTBR`s
 and granule selection — none of which does.
@@ -485,7 +485,7 @@ guest re-arms it; on this board the timer is routed out to the GIC and a kernel
 holds `PSTATE.I` across critical sections, so "the condition is met" describes
 long stretches of code with no interrupt to take. Through all of them
 `pending_interrupt` is `None` and blocks run to their natural ends. Measured on
-`benches/a64_dispatch.rs`, every row of both tables moved by less than the
+`rsemu-cpu-arm/benches/a64_dispatch.rs`, every row of both tables moved by less than the
 interpreter column — a path the change does not touch — moved between sittings
 on identical code, which on this host is about 2.5%.
 
@@ -523,7 +523,7 @@ over *n* so the line comes up on the prologue's translation and on a chained
 boundary's in turn. It fails with either check removed.
 
 The move was free and slightly better than free: callgrind over
-`benches/a64_dispatch --smoke`, with `Exec::step` as the control row, has
+`rsemu-cpu-arm/benches/a64_dispatch --smoke`, with `Exec::step` as the control row, has
 `Cpu::advance` inclusive going **3 163 841 599 -> 3 162 906 823, -0.030%**,
 against an `Exec::step` that moved by nothing at all — 7 949 792 616 on both
 sides, to the instruction. `leave_at` called `Exec::timer_edge` and sometimes
@@ -600,7 +600,7 @@ floating-point instruction executed at all**, and no `LDTR`/`STTR` either. The
 largest documented absence in the frontend is worth nothing on the guest the
 board exists to run, which is the sort of thing only a profile says.
 
-`benches/a64_dispatch.rs`'s second table sweeps the quantum so that this cliff
+`rsemu-cpu-arm/benches/a64_dispatch.rs`'s second table sweeps the quantum so that this cliff
 is a column rather than a paragraph.
 
 
@@ -788,7 +788,7 @@ hashes a gigabyte of guest RAM at exit and so is a laxer denominator, agrees:
 63 910 138 422 → 56 758 893 297, or 50 158 333 101 → 43 007 087 976 (−14.26%)
 once the reset fill and the final hash — identical in both — are taken out.
 
-`benches/a64_dispatch.rs`'s ladder has a `+guard` column now, so the same claim
+`rsemu-cpu-arm/benches/a64_dispatch.rs`'s ladder has a `+guard` column now, so the same claim
 has a runnable baseline beside it rather than a number in a commit message.
 `lift::Smc::EndBlock` stays, and `tests/a64_lift_differential.rs` runs the
 generated corpus through both policies: a policy that got faster by getting
@@ -1322,7 +1322,7 @@ architectural claim to begin with.
 Reachable only under `ThreadingMode::Parallel`, which is opt-in
 (`--threading parallel`) and which no board in `machines/` selects — though a
 machine file now can, with a `threading` statement; see
-[`../techniques/parallel-execution.md`](../techniques/parallel-execution.md).
+[`../techniques/parallel-execution.md`](https://github.com/rsemu/rsemu/blob/master/docs/techniques/parallel-execution.md).
 The argument that `Deterministic` is safe is structural rather than statistical:
 one host thread cannot interleave inside an instruction, and the test's
 one-instruction-quantum run — finer than any quantum the scheduler hands out —
@@ -1440,7 +1440,7 @@ The three granule fields use three different conventions:
 and `TGran4 == 0b0001` is not "supported", it is **supported with `FEAT_LPA2`**
 — 52-bit addressing and a different descriptor format. So the old value told a
 guest it could use 52-bit page tables and a 64 KiB granule, and
-[`mmu.rs`](../../src/cpu/arm/a64/mmu.rs) faults on both.
+[`mmu.rs`](https://github.com/rsemu/rsemu-cpu-arm/blob/master/src/a64/mmu.rs) faults on both.
 
 The symptom was a **level-0 translation fault on a write**, inside the kernel's
 `__pi_early_map_kernel`, with the MMU already on and `VBAR_EL1` not yet set —
@@ -1502,7 +1502,7 @@ would fail if it were an ordinary store.
 
 ## The format is shared; the generator is not
 
-[`src/core/dt/fdt.rs`](../../src/core/dt/fdt.rs) is the DTB *encoder* (`dev::fdt` behind `dev-fdt`),
+[`src/core/dt/fdt.rs`](https://github.com/rsemu/rsemu-core/blob/master/src/dt/fdt.rs) is the DTB *encoder* (`dev::fdt` behind `dev-fdt`),
 and both boards depend on it. It used to be two files — `dev/arm/fdt.rs` was a
 copy of `dev/riscv/fdt.rs`, written as a strict subset so the move would be a
 deletion, which is exactly what it turned out to be. Chapter 5 of the
@@ -1511,8 +1511,8 @@ a token stream, an interned strings block, every integer big-endian whatever
 the guest is. Not one byte of that knows what a hart or a GIC is.
 
 The *generator* is not shared and should not be.
-[`dev/arm/dt.rs`](../../src/dev/arm/dt.rs) and
-[`dev/riscv/dt.rs`](../../src/dev/riscv/dt.rs) write two different documents
+[`dev/arm/dt.rs`](../../src/arm/dt.rs) and
+[`dev/riscv/dt.rs`](../../src/riscv/dt.rs) write two different documents
 through the one encoder:
 
 | | `riscv-virt` | `arm64-virt` |
@@ -1534,7 +1534,7 @@ PSCI has no way to express one, so unifying them means either giving every
 AArch64 board a variant its firmware interface cannot raise, or giving the
 RISC-V board's tests a narrower signal than the device can emit. The `power`
 host-object kind is deliberately *not* called `signal` for the same reason: a
-[`HostKind`](../../src/core/hosts.rs)'s identity is its name alone, so two
+[`HostKind`](https://github.com/rsemu/rsemu-core/blob/master/src/hosts.rs)'s identity is its name alone, so two
 modules sharing a name must agree about the type stored under it, and these two
 do not.
 
