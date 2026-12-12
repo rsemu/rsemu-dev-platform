@@ -1,0 +1,70 @@
+# The fuzz harness is its own crate, deliberately detached from the parent.
+#
+# `[workspace]` below is not decoration: the parent `Cargo.toml` has no
+# `[workspace]` section, so without this line cargo would walk up, find
+# `rsemu-dev-platform`, and pull `libfuzzer-sys` into its dependency graph, which would
+# break the dependency-policy check for a package that is not even part of the
+# product. The parent's `exclude` keeps this directory out of the published
+# crate. This is the one place in the repository where an external dependency
+# is acceptable: nothing here ships.
+#
+# These targets came from rsemu's own `fuzz/` when the families split
+# (rsemu's docs/split/design.md §1.3, the `fuzz/` row).
+[workspace]
+
+[package]
+name        = "rsemu-dev-platform-fuzz"
+version     = "0.0.0"
+edition     = "2024"
+authors     = ["Karpeles Lab Inc."]
+license     = "MIT"
+description = "cargo-fuzz targets for rsemu-dev-platform."
+publish     = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+# Structured input is hand-decoded from the raw byte stream, so no `arbitrary`
+# derive dependency is needed, which also keeps the corpus stable across
+# `arbitrary` versions: a derive change silently reinterprets every seed.
+[dependencies.rsemu-dev-platform]
+path             = ".."
+default-features = false
+features         = ["std", "dev-ne2000", "dev-net", "dev-virtio"]
+
+[dependencies.rsemu-core]
+version          = "0.2"
+default-features = false
+features         = ["std"]
+
+# Each `[[bin]]` is a separate fuzz target. Per cargo-fuzz convention they live
+# under fuzz_targets/.
+
+# The NIC's 32 I/O ports, and the receive ring a guest programs behind them.
+# All four ring pointers are writable and the receive path does page arithmetic
+# with them, so what has to hold for an arbitrary configuration is that taking
+# in a frame is bounded work -- an unterminating wrap shows up here as a
+# timeout. The debug-read rule rides along: a debugger must not pop the remote
+# DMA window, clear a tally counter or trip the card's reset strap.
+[[bin]]
+name  = "ne2000_ports"
+path  = "fuzz_targets/ne2000_ports.rs"
+test  = false
+doc   = false
+bench = false
+
+# The virtio-MMIO surface, for the same reason as the NVMe one and with two
+# defects already to its name: a `u32` descriptor length reached an allocator
+# before it was checked against the disk, and a writable descriptor aimed at
+# this device's own `QueueNotify` re-entered a recursive engine. Both are the
+# shape a fuzzer finds and a unit test does not -- an arbitrary structure in
+# guest memory that the device then walks.
+[[bin]]
+name  = "virtio_mmio"
+path  = "fuzz_targets/virtio_mmio.rs"
+test  = false
+doc   = false
+bench = false
