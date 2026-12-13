@@ -32,12 +32,12 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{AddressSpace, MemAttrs, RequesterId};
-use crate::core::sync::{LockRank, Mutex};
-use crate::machine::realize::{BindCtx, Instance};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{AddressSpace, MemAttrs, RequesterId};
+use rsemu_core::sync::{LockRank, Mutex};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "riscv.loader";
@@ -249,7 +249,7 @@ impl Instance for Loader {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Loader::new(props)?)))
 }
 
@@ -258,14 +258,14 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
 /// What the validator should know about `riscv.loader`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("image", ValueKind::Media).required())
         .prop(PropSchema::new("addr", ValueKind::Addr))

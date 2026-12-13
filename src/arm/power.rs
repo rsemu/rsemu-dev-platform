@@ -22,7 +22,7 @@
 //! # How the host hears about it
 //!
 //! Through a **named signal**, the same seam as
-//! [`chardev::ports`](crate::host::chardev::ports) and for the same reason: a
+//! [`chardev::ports`](rsemu_core::host::chardev::ports) and for the same reason: a
 //! machine file can hand a device a name but not a host object. The machine
 //! file writes `signal = "power"`, the host calls [`signals::open`] with the
 //! same name, and the two meet. A machine that names no signal still works —
@@ -40,19 +40,19 @@
 //! two do not. `src/dev/fdt.rs` and `src/dev/power.rs` are the same one-commit
 //! hoist, and `docs/platforms/arm64-virt.md` records both.
 //!
-//! [`HostKind`]: crate::core::hosts::HostKind
+//! [`HostKind`]: rsemu_core::hosts::HostKind
 
 use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "arm.power";
@@ -114,9 +114,9 @@ pub mod signals {
     use alloc::sync::Arc;
     use alloc::vec::Vec;
 
-    use crate::core::error::Result;
-    use crate::core::hosts::{HostKind, HostObjects};
-    use crate::core::props::Props;
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{HostKind, HostObjects};
+    use rsemu_core::props::Props;
 
     /// The kind a power signal is filed under in a build's [`HostObjects`].
     ///
@@ -134,14 +134,14 @@ pub mod signals {
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if another kind of host object is already open
+    /// [`rsemu_core::Error::Config`] if another kind of host object is already open
     /// under that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Signal>> {
         hosts.open(KIND, name, Signal::new)
     }
 
     /// The same signal, from a device's `new(props)` — acquiring a host object
-    /// is allocation, and [`core::hosts`](crate::core::hosts) argues why.
+    /// is allocation, and [`core::hosts`](rsemu_core::hosts) argues why.
     ///
     /// # Errors
     ///
@@ -332,7 +332,7 @@ impl Instance for Power {}
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -341,14 +341,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Power::new(props)?)))
 }
 
 /// What the validator should know about `arm.power`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("signal", ValueKind::Str))
         .port("off", PortDir::In)

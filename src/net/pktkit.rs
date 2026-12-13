@@ -50,7 +50,7 @@
 //! A live backend is **not** deterministic and this bridge does not pretend
 //! otherwise: which tick a frame lands on depends on when the host produced it.
 //! What makes a run reproducible *afterwards* is
-//! [`core::record`](crate::core::record), which this port is a channel of:
+//! [`core::record`](rsemu_core::record), which this port is a channel of:
 //! register it with [`ports::channel`](super::link::ports::channel) and
 //! [`ports::sink`](super::link::ports::sink), and every frame is logged against
 //! the scheduling-round boundary the machine delivered it on rather than
@@ -80,7 +80,7 @@ use alloc::vec::Vec;
 
 use pktkit::{Frame, L2Device, L2Handler};
 
-use crate::core::sync::{LockRank, Mutex};
+use rsemu_core::sync::{LockRank, Mutex};
 
 use super::link::{MacAddr, NetLink, NetPort};
 

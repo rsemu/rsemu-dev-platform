@@ -51,13 +51,13 @@ fn two_stations_on_a_hub_hear_each_other() {
 
 #[test]
 fn a_live_arrival_is_recorded_through_the_seam_rather_than_by_the_port() {
-    use crate::core::clock::GlobalTime;
-    use crate::core::record::Recorder;
-    use crate::dev::net::link::ports;
+    use crate::net::link::ports;
+    use rsemu_core::clock::GlobalTime;
+    use rsemu_core::record::Recorder;
 
     // A station whose inbox is a named host object, which is what a machine
     // file's `link = "net0"` produces.
-    let hosts = crate::core::hosts::HostObjects::new();
+    let hosts = rsemu_core::hosts::HostObjects::new();
     let inbox = ports::open(&hosts, "net0").unwrap();
     let link = PktkitLink::with_inbox(Arc::clone(&inbox));
     let recorder = Recorder::recording();

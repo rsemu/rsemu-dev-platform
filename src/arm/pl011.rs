@@ -10,7 +10,7 @@
 //!
 //! # It is not a 16550 with different offsets
 //!
-//! [`dev::uart::ns16550`](crate::dev::uart::ns16550) already exists and this
+//! [`dev::uart::ns16550`](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/uart/ns16550/) already exists and this
 //! is deliberately not a variant of it. The two chips share the *idea* of a
 //! UART and nothing else:
 //!
@@ -119,17 +119,17 @@ use alloc::collections::VecDeque;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{Budget, Consumed};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, LockRank, Mutex, Ordering};
-use crate::core::value::Width;
-use crate::core::wire::{Level, WireId, WireSource};
-use crate::host::chardev::{CharDevice, ports};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::host::chardev::{CharDevice, ports};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{Budget, Consumed};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, LockRank, Mutex, Ordering};
+use rsemu_core::value::Width;
+use rsemu_core::wire::{Level, WireId, WireSource};
 
 use super::dt::{DtSource, NodeKind, NodeSpec};
 
@@ -1063,7 +1063,7 @@ impl Instance for Pl011 {}
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1072,14 +1072,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Pl011::new(props)?)))
 }
 
 /// What the validator should know about `uart.pl011`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("port", ValueKind::Str))
         .prop(PropSchema::new("clock-hz", ValueKind::Uint).range(1, u64::from(u32::MAX)))

@@ -61,7 +61,7 @@
 //!
 //! So the file names the *processors* — `processors = [cpu0, cpu1]` — and
 //! [`Gic::bind`] resolves them through
-//! [`BindCtx::peer`](crate::machine::BindCtx::peer), which exists for exactly
+//! [`BindCtx::peer`](rsemu_core::machine::BindCtx::peer), which exists for exactly
 //! this. `pc.lapic` does the identical thing for the architectural local-APIC
 //! page and `core::space` needed no change for either. See
 //! `Registers::cpu_of` (private) for what an access from something that is
@@ -97,17 +97,17 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef, RequesterId,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU32, LockRank, Mutex, Ordering};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::machine::realize::{BindCtx, Instance};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU32, LockRank, Mutex, Ordering};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
 
 use super::dt::{DtSource, IntSpec, NodeKind, NodeSpec};
 
@@ -1522,7 +1522,7 @@ impl Instance for Gic {
     /// Resolve `processors` to the requester ids the cores stamp.
     ///
     /// The GIC's half of what SMP needed, and the reason
-    /// [`BindCtx::peer`](crate::machine::BindCtx::peer) exists: an object's
+    /// [`BindCtx::peer`](rsemu_core::machine::BindCtx::peer) exists: an object's
     /// requester id is allocated at realize time by declaration order, so a
     /// machine file names the *processor* and the number is looked up here.
     /// `pc.lapic` does the identical thing for the architectural local-APIC
@@ -1593,7 +1593,7 @@ fn unknown_pin(port: &str) -> Error {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1602,7 +1602,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Gic::new(props)?)))
 }
 
@@ -1618,8 +1618,8 @@ pub const SCHEMA_SPIS: u32 = 288;
 
 /// What the validator should know about `arm.gic`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     let mut s = ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("cpus", ValueKind::Uint).range(1, MAX_CPUS))
         .prop(PropSchema::new("spis", ValueKind::Uint).range(32, u64::from(MAX_INTID - SPI_BASE)))

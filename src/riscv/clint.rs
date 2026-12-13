@@ -72,7 +72,7 @@
 //! `time` (`0xc01`, what `rdtime` returns) is architecturally a read-only view
 //! of the memory-mapped `mtime` that lives here, not a counter the hart owns.
 //! So this block publishes `mtime` as
-//! [`ExportId::TIMEBASE`](crate::core::device::ExportId::TIMEBASE) and a hart
+//! [`ExportId::TIMEBASE`](rsemu_core::device::ExportId::TIMEBASE) and a hart
 //! that names it — `timer = clint` in the machine file — holds the same
 //! counter.
 //!
@@ -98,7 +98,7 @@
 //!
 //! [`Clint::mtime_cell`] is still the direct route to the value at this
 //! block's own tick, for a hand-wired machine and for tests.
-//! [`Hart::set_time`](crate::cpu::riscv::Hart::set_time) remains
+//! [`Hart::set_time`](rsemu_cpu_riscv::Hart::set_time) remains
 //! for a board with no CLINT at all; a hart with a timer attached overwrites it
 //! on the next step, which is the right precedence.
 //!
@@ -134,18 +134,18 @@ use alloc::string::ToString;
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
 
-use crate::core::device::{
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind,
 };
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle, LiveCounter};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::machine::realize::Instance;
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle, LiveCounter};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
 
 use super::dt::{DtSource, NodeKind, NodeSpec};
 
@@ -221,7 +221,7 @@ struct Registers {
     lazy: Mutex<Option<LazyHandle>>,
     /// Published so [`Device::current_tick`] can answer without a lock — the
     /// scheduler asks it with its own slot lock held at
-    /// [`LockRank::LEAF`](crate::core::sync::LockRank::LEAF).
+    /// [`LockRank::LEAF`](rsemu_core::sync::LockRank::LEAF).
     tick: AtomicU64,
     /// The next tick some comparator fires on, or [`u64::MAX`] for none. Same
     /// no-lock rule.
@@ -230,7 +230,7 @@ struct Registers {
     /// offset, published on every change, which a hart combines with its own
     /// position to answer `time` (see the module docs). Its cell is `mtime`
     /// at this block's own tick, the number a plain
-    /// [`Export::Cell`](crate::core::device::Export::Cell) consumer samples.
+    /// [`Export::Cell`](rsemu_core::device::Export::Cell) consumer samples.
     counter: Arc<LiveCounter>,
     harts: usize,
     timebase_hz: u32,
@@ -672,7 +672,7 @@ impl MemOps for Registers {
             .with_natural_alignment(true)
             .with_endian(Endian::Little)
             .with_allow_bulk(false)
-            .with_masters(crate::core::space::Masters::ALL)
+            .with_masters(rsemu_core::space::Masters::ALL)
             .with_drives_data_bus(true)
     }
 }
@@ -932,7 +932,7 @@ fn unknown_pin(port: &str) -> Error {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -941,14 +941,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Clint::new(props)?)))
 }
 
 /// What the validator should know about `riscv.clint`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     let mut s = ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("harts", ValueKind::Uint).range(1, MAX_HARTS))
         .prop(PropSchema::new("timebase", ValueKind::Uint).range(1, u64::from(u32::MAX)))

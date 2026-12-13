@@ -92,17 +92,17 @@ use alloc::collections::VecDeque;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{Budget, Consumed};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, LockRank, Mutex, Ordering};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::host::chardev::{CharDevice, ports};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::host::chardev::{CharDevice, ports};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{Budget, Consumed};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, LockRank, Mutex, Ordering};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "uart.ns16550";
@@ -236,7 +236,7 @@ struct Registers {
     /// its guest can look the number up in its interrupt controller's pin
     /// table rather than have it written down twice. Read by
     /// [`Uart16550::irq_wire`] and by the device-tree impl below.
-    irq_wire: Mutex<Option<crate::core::wire::WireId>>,
+    irq_wire: Mutex<Option<rsemu_core::wire::WireId>>,
 }
 
 impl fmt::Debug for Registers {
@@ -321,7 +321,7 @@ impl Uart16550 {
     /// rather than have the number written down a second time next to the
     /// wire. That is the whole reason the identity is kept.
     #[must_use]
-    pub fn irq_wire(&self) -> Option<crate::core::wire::WireId> {
+    pub fn irq_wire(&self) -> Option<rsemu_core::wire::WireId> {
         *self.regs.irq_wire.lock()
     }
 
@@ -985,9 +985,9 @@ impl MemOps for Registers {
 /// itself under the same condition, for the same reason, and both blocks go
 /// away when `RealizeCtx` carries the machine graph (`ROADMAP.md` §4.4).
 #[cfg(feature = "dev-riscv")]
-impl crate::core::dt::riscv::DtSource for Registers {
-    fn dt_spec(&self) -> crate::core::dt::riscv::NodeSpec {
-        let mut spec = crate::core::dt::riscv::NodeSpec::peripheral("serial", &["ns16550a"])
+impl rsemu_core::dt::riscv::DtSource for Registers {
+    fn dt_spec(&self) -> rsemu_core::dt::riscv::NodeSpec {
+        let mut spec = rsemu_core::dt::riscv::NodeSpec::peripheral("serial", &["ns16550a"])
             .with_cells("clock-frequency", alloc::vec![self.frequency_hz])
             // Spelled out rather than left to the binding's defaults: this
             // board decodes three address lines and puts the registers one
@@ -1033,10 +1033,10 @@ impl Device for Uart16550 {
         // tree. Conditional rather than unconditional because the generator is
         // a RISC-V board's, not this chip's — see the impl above.
         #[cfg(feature = "dev-riscv")]
-        crate::core::dt::riscv::publish(
+        rsemu_core::dt::riscv::publish(
             ctx.machine_objects(),
             &self.region,
-            Arc::downgrade(&self.regs) as alloc::sync::Weak<dyn crate::core::dt::riscv::DtSource>,
+            Arc::downgrade(&self.regs) as alloc::sync::Weak<dyn rsemu_core::dt::riscv::DtSource>,
         )?;
         Ok(())
     }
@@ -1149,7 +1149,7 @@ impl Instance for Uart16550 {}
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1158,14 +1158,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Uart16550::new(props)?)))
 }
 
 /// What the validator should know about `uart.ns16550`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("port", ValueKind::Str))
         .prop(PropSchema::new("frequency", ValueKind::Uint).range(1, u64::from(u32::MAX)))

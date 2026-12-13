@@ -1,7 +1,7 @@
 use super::*;
-use crate::core::space::{RamStore, Region};
-use crate::core::value::Width;
 use alloc::vec::Vec;
+use rsemu_core::space::{RamStore, Region};
+use rsemu_core::value::Width;
 
 fn space_with_ram(len: u64) -> Arc<AddressSpace> {
     let space = AddressSpace::new("mem", 64);

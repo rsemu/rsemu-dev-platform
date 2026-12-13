@@ -5,10 +5,10 @@
 //! never learns whether the other end is a `pktkit` hub, a host tap, a scripted
 //! test, or its own transmit queue looped back.
 //!
-//! This is deliberately the same shape as [`chardev`](crate::host::chardev):
+//! This is deliberately the same shape as [`chardev`](rsemu_core::host::chardev):
 //! one seam trait, one in-memory reference implementation that every test uses,
 //! and a name in the machine file that both ends resolve through the build's
-//! [`HostObjects`](crate::core::hosts::HostObjects). What is different is the
+//! [`HostObjects`](rsemu_core::hosts::HostObjects). What is different is the
 //! *direction of control*, and that difference is the whole reason this module
 //! exists rather than a `use pktkit::L2Device`.
 //!
@@ -48,7 +48,7 @@
 //!   guest-visible bytes at the same guest cycles, on any host, at any speed,
 //!   under any threading mode.
 //! * **Recordable.** An arrival is `(instant, bytes)`, which is exactly what
-//!   [`core::record`](crate::core::record) carries. This port used to keep its
+//!   [`core::record`](rsemu_core::record) carries. This port used to keep its
 //!   own `Vec<(tick, frame)>` log and replay it by re-queueing; that log is
 //!   gone and the general seam is the one mechanism. A NIC's port is registered
 //!   as a channel — [`ports::channel`] names it, [`ports::sink`] is the two
@@ -82,8 +82,8 @@ use alloc::collections::{BTreeMap, VecDeque};
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::core::error::{Error, Result};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
 
 /// The largest Ethernet frame this seam carries, in bytes.
 ///
@@ -274,7 +274,7 @@ pub trait NetLink: Send + Sync + fmt::Debug {
     /// device cached at its last register access would be stale exactly when it
     /// mattered.
     ///
-    /// [`Device::next_event_tick`]: crate::core::device::Device::next_event_tick
+    /// [`Device::next_event_tick`]: rsemu_core::device::Device::next_event_tick
     fn next_arrival(&self) -> Option<u64>;
 
     /// Whether the carrier is present.
@@ -484,7 +484,7 @@ impl NetPort {
 
     /// Forget every frame queued for the guest and not yet taken.
     ///
-    /// The rewind hook ([`InputSink::on_rewind`](crate::core::record::InputSink::on_rewind)):
+    /// The rewind hook ([`InputSink::on_rewind`](rsemu_core::record::InputSink::on_rewind)):
     /// the frames sitting in the inbound queue at a rewind target are
     /// re-delivered from the recording on the way forward, so a port that kept
     /// them would hand the guest each one twice. What the guest has already
@@ -559,10 +559,10 @@ impl NetLink for NetPort {
 
 /// The build's named network ports.
 ///
-/// See [`chardev::ports`](crate::host::chardev::ports) for the argument: a
+/// See [`chardev::ports`](rsemu_core::host::chardev::ports) for the argument: a
 /// machine description carries data, so the only thing that can travel from a
 /// machine file into a device constructor is a *name*, and both ends resolve it
-/// against the build's own [`HostObjects`](crate::core::hosts::HostObjects).
+/// against the build's own [`HostObjects`](rsemu_core::hosts::HostObjects).
 ///
 /// ```text
 /// machine file:  object nic "net.ne2000" { link = "net0" }
@@ -573,7 +573,7 @@ impl NetLink for NetPort {
 /// # A port is a record/replay channel
 ///
 /// A frame arriving from outside is a non-deterministic input like a keystroke,
-/// so it crosses in through [`core::record`](crate::core::record) and nowhere
+/// so it crosses in through [`core::record`](rsemu_core::record) and nowhere
 /// else (`CLAUDE.md`, determinism). [`ports::channel`] is the name it goes
 /// under and [`ports::sink`] is the object it goes to, so wiring a NIC into a
 /// recording is:
@@ -590,7 +590,7 @@ impl NetLink for NetPort {
 /// ```
 ///
 /// From then on the host offers frames with
-/// [`Recorder::post`](crate::core::record::Recorder::post) rather than with
+/// [`Recorder::post`](rsemu_core::record::Recorder::post) rather than with
 /// [`NetPort::deliver`], and the machine decides which round boundary each one
 /// lands on. [`NetPort::deliver_at`] stays, because it is how the *deterministic
 /// backend* is driven from inside the machine's own timeline — a loopback wire,
@@ -602,10 +602,10 @@ pub mod ports {
     use alloc::sync::Arc;
     use alloc::vec::Vec;
 
-    use crate::core::error::Result;
-    use crate::core::hosts::{HostKind, HostObjects};
-    use crate::core::props::Props;
-    use crate::core::record::{Channel, FnSink, InputSink};
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{HostKind, HostObjects};
+    use rsemu_core::props::Props;
+    use rsemu_core::record::{Channel, FnSink, InputSink};
 
     /// The kind a network port is filed under in a build's [`HostObjects`].
     pub const KIND: HostKind = HostKind::door("netdev", make_sink);
@@ -618,7 +618,7 @@ pub mod ports {
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if another kind of host object already holds
+    /// [`rsemu_core::Error::Config`] if another kind of host object already holds
     /// that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<NetPort>> {
         hosts.open(KIND, name, NetPort::new)
@@ -628,7 +628,7 @@ pub mod ports {
     /// to, creating it on first mention.
     ///
     /// The **device** side, called from `new(props)`: acquiring a host object is
-    /// allocation, not an outward action ([`core::hosts`](crate::core::hosts)
+    /// allocation, not an outward action ([`core::hosts`](rsemu_core::hosts)
     /// argues the case). A `Props` that belongs to no build gets a private port,
     /// so a device a unit test built directly still works and simply meets
     /// nobody.
@@ -663,7 +663,7 @@ pub mod ports {
     /// [`sink`], reached through the erased handle the host-object table holds.
     ///
     /// What [`KIND`] carries so that
-    /// [`HostObjects::seal`](crate::core::hosts::HostObjects::seal) can wire
+    /// [`HostObjects::seal`](rsemu_core::hosts::HostObjects::seal) can wire
     /// this network port to a recorder without the caller having to name it. `None`
     /// means something that is not a [`NetPort`] is filed under `netdev` — two
     /// modules claiming one kind name, which the seal reports rather than
@@ -676,7 +676,7 @@ pub mod ports {
     ///
     /// `netdev:net0`, which is the same `(kind, name)` pair the host-object
     /// table files the port under — so a board whose NIC has no channel is
-    /// refused by [`HostObjects::seal`](crate::core::hosts::HostObjects::seal)
+    /// refused by [`HostObjects::seal`](rsemu_core::hosts::HostObjects::seal)
     /// naming this string.
     #[must_use]
     pub fn channel(name: &str) -> Channel {

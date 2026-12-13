@@ -63,7 +63,7 @@ fn only_an_aligned_word_at_offset_zero_is_a_command() {
 
 #[test]
 fn a_name_reaches_the_same_signal_from_both_ends() {
-    let hosts = crate::core::HostObjects::new();
+    let hosts = rsemu_core::HostObjects::new();
     let device_end = signals::open(&hosts, "power").unwrap();
     let host_end = signals::open(&hosts, "power").unwrap();
     device_end.raise(Request::Poweroff);
@@ -74,7 +74,7 @@ fn a_name_reaches_the_same_signal_from_both_ends() {
 
     // And `power` in another build is another signal, so two boards can
     // both name it without one powering the other off.
-    let elsewhere = crate::core::HostObjects::new();
+    let elsewhere = rsemu_core::HostObjects::new();
     let other = signals::open(&elsewhere, "power").unwrap();
     assert!(!alloc::sync::Arc::ptr_eq(&device_end, &other));
 }

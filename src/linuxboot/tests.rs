@@ -1,7 +1,7 @@
 use super::*;
-use crate::core::props::{Media, Value};
-use crate::core::space::RamStore;
-use crate::core::value::Width;
+use rsemu_core::props::{Media, Value};
+use rsemu_core::space::RamStore;
+use rsemu_core::value::Width;
 
 /// The smallest thing that parses as a bzImage: a setup header claiming
 /// one sector of setup, and one sector of "kernel" after it.

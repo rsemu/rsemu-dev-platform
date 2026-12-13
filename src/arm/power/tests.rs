@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::wire::{Wire, WireIdAllocator};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::wire::{Wire, WireIdAllocator};
 
 fn power() -> Power {
     Power::with_signal(Arc::new(Signal::new()), String::from("test"))

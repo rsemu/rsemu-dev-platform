@@ -19,10 +19,10 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::space::MemAttrs;
-use crate::core::value::Width;
-use crate::host::chardev::{CharPort, ports};
-use crate::machine::Machine;
+use rsemu_core::host::chardev::{CharPort, ports};
+use rsemu_core::machine::Machine;
+use rsemu_core::space::MemAttrs;
+use rsemu_core::value::Width;
 
 use super::boot::DTB_OFFSET;
 use super::syscon::{Request, signals};
@@ -32,12 +32,12 @@ use super::syscon::{Request, signals};
 /// device family's tests name only the families they need
 /// (`docs/split/design.md` §2.5).
 mod catalog {
-    use crate::core::{Registry, Result};
-    use crate::machine::{BuildOptions, Catalog, CatalogEntry};
+    use rsemu_core::machine::{BuildOptions, Catalog, CatalogEntry};
+    use rsemu_core::{Registry, Result};
 
     fn family() -> Catalog {
         let mut c = Catalog::new();
-        crate::dev::platform::register(&mut c).expect("the platform family composes");
+        crate::register(&mut c).expect("the platform family composes");
         c
     }
 
@@ -382,7 +382,7 @@ fn board_built(machine: &str, firmware: &[u8], engine: Option<&str>) -> Board {
         options = options.with_param("engine", String::from(engine));
     }
     let registry = catalog::registry().expect("the catalog agrees with itself");
-    let machine = match crate::machine::build(entry.name, entry.source, &registry, &options) {
+    let machine = match rsemu_core::machine::build(entry.name, entry.source, &registry, &options) {
         Ok(m) => m,
         Err(e) => panic!("{machine} does not build: {e}"),
     };
@@ -452,7 +452,7 @@ fn the_boot_rom_hands_over_a_device_tree_that_parses() {
     let dtb = b.device_tree();
     assert_eq!(
         u32::from_be_bytes([dtb[0], dtb[1], dtb[2], dtb[3]]),
-        crate::core::dt::fdt::FDT_MAGIC,
+        rsemu_core::dt::fdt::FDT_MAGIC,
         "the blob at the address a1 points at is not a device tree"
     );
     let tree = super::dt::describe(&dtb).expect("it parses");
@@ -498,7 +498,7 @@ fn a_ramdisk_is_staged_in_memory_and_pointed_at_by_the_tree() {
         // Inside this board's 8 MiB rather than at the shipped default, which
         // assumes the 256M a real kernel wants.
         .with_param("initrd_addr", alloc::format!("{at:#x}"));
-    let machine = crate::machine::build(
+    let machine = rsemu_core::machine::build(
         entry.name,
         entry.source,
         &catalog::registry().unwrap(),
@@ -562,7 +562,7 @@ fn every_address_in_the_tree_came_from_the_memory_map() {
         .with_param("console", "console")
         .with_param("power", "power")
         .with_param("ram", "8M");
-    let machine = crate::machine::build(
+    let machine = rsemu_core::machine::build(
         "riscv-virt-moved",
         &moved,
         &catalog::registry().unwrap(),
@@ -894,7 +894,7 @@ fn a_hart_with_no_timer_named_reads_zero() {
         .with_param("console", "console")
         .with_param("power", "power")
         .with_param("ram", "8M");
-    let machine = crate::machine::build(
+    let machine = rsemu_core::machine::build(
         "riscv-virt-untimed",
         &unwired,
         &catalog::registry().unwrap(),
@@ -928,7 +928,7 @@ fn naming_a_timer_that_publishes_none_says_so() {
         .with_param("console", "test.riscv.console.mistimed")
         .with_param("power", "test.riscv.power.mistimed")
         .with_param("ram", "8M");
-    let e = crate::machine::build(
+    let e = rsemu_core::machine::build(
         "riscv-virt-mistimed",
         &wrong,
         &catalog::registry().unwrap(),
@@ -1035,7 +1035,7 @@ fn the_machine_snapshots_and_restores_to_the_same_state_hash() {
 fn the_virtio_block_device_is_discoverable_and_serves_a_read() {
     // Not a driver — a driver is the guest's job — but every register a driver
     // reads on the way in, checked from the outside.
-    use crate::core::space::MemAttrs as Attrs;
+    use rsemu_core::space::MemAttrs as Attrs;
     let b = board("virtio", &[]);
     let space = b.machine.space("mem").expect("one space");
     let base = 0x1000_1000u64;
@@ -1044,9 +1044,9 @@ fn the_virtio_block_device_is_discoverable_and_serves_a_read() {
             .read(base + off, Width::U32, Attrs::DEFAULT)
             .expect("the transport answers")
     };
-    assert_eq!(read(0x000) as u32, crate::dev::virtio::mmio::MAGIC);
-    assert_eq!(read(0x004), u64::from(crate::dev::virtio::mmio::VERSION));
-    assert_eq!(read(0x008), u64::from(crate::dev::virtio::DEVICE_ID_BLOCK));
+    assert_eq!(read(0x000) as u32, crate::virtio::mmio::MAGIC);
+    assert_eq!(read(0x004), u64::from(crate::virtio::mmio::VERSION));
+    assert_eq!(read(0x008), u64::from(crate::virtio::DEVICE_ID_BLOCK));
     // The configuration space reports the size the machine file asked for.
     let capacity = space
         .read(base + 0x100, Width::U64, Attrs::DEFAULT)
@@ -1056,7 +1056,7 @@ fn the_virtio_block_device_is_discoverable_and_serves_a_read() {
     let rng = 0x1000_2000u64;
     assert_eq!(
         space.read(rng + 0x008, Width::U32, Attrs::DEFAULT).unwrap(),
-        u64::from(crate::dev::virtio::DEVICE_ID_ENTROPY)
+        u64::from(crate::virtio::DEVICE_ID_ENTROPY)
     );
 }
 
@@ -1498,7 +1498,7 @@ fn firmware_from_the_environment_reaches_its_console() {
     #[cfg(feature = "dev-blk")]
     if let Ok(path) = std::env::var("RSEMU_RISCV_DRIVE") {
         let read_only = std::env::var("RSEMU_RISCV_DRIVE_RO").is_ok();
-        let mut opts = crate::dev::blk::ImageOptions::new().read_only(read_only);
+        let mut opts = rsemu_dev_storage::blk::ImageOptions::new().read_only(read_only);
         // `--drive disk=…,new=<size>` in environment-variable form: make the
         // image instead of opening one, so a first run has something to boot
         // off. `fstool` picks the backend from the extension, so `.qcow2` is a
@@ -1516,16 +1516,20 @@ fn firmware_from_the_environment_reaches_its_console() {
                 .unwrap_or_else(|e| panic!("`{size}` is not a size: {e}"));
             opts = opts.create(bytes * scale);
         }
-        let image = crate::dev::blk::Image::open(std::path::Path::new(&path), &opts)
+        let image = rsemu_dev_storage::blk::Image::open(std::path::Path::new(&path), &opts)
             .unwrap_or_else(|e| panic!("cannot open {path}: {e}"));
         eprintln!(
             "RSEMU_RISCV_DRIVE: {} ({} bytes{})",
             image.describe(),
-            crate::dev::medium::Medium::capacity(&image),
+            rsemu_core::dev::medium::Medium::capacity(&image),
             if read_only { ", read-only" } else { "" }
         );
-        crate::dev::blk::install(&options.realize.hosts, "disk", alloc::sync::Arc::new(image))
-            .expect("nothing else claimed the `disk` media slot");
+        rsemu_dev_storage::blk::install(
+            &options.realize.hosts,
+            "disk",
+            alloc::sync::Arc::new(image),
+        )
+        .expect("nothing else claimed the `disk` media slot");
     }
 
     let mut source = String::from(entry.source);
@@ -1534,7 +1538,7 @@ fn firmware_from_the_environment_reaches_its_console() {
         source = with_payload(&source, i, &slot, *addr, bytes.len() as u64);
         options.realize.media.insert(slot, bytes.as_slice());
     }
-    let machine = crate::machine::build(
+    let machine = rsemu_core::machine::build(
         entry.name,
         &source,
         &catalog::registry().expect("catalog"),
@@ -1642,7 +1646,7 @@ fn firmware_from_the_environment_reaches_its_console() {
         b.machine
             .space("mem")
             .expect("the board has one space")
-            .read_bytes(0x2200_0000, &mut bytes, crate::core::space::MemAttrs::DEBUG)
+            .read_bytes(0x2200_0000, &mut bytes, rsemu_core::space::MemAttrs::DEBUG)
             .expect("the variable bank is mapped");
         std::fs::write(&out, &bytes).unwrap_or_else(|e| panic!("cannot write {out}: {e}"));
         eprintln!("wrote {} byte(s) of flash1 to {out}", bytes.len());

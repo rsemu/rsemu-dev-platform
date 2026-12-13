@@ -54,15 +54,15 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::space::{AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult};
-use crate::core::space::{Region, RegionRef, RequesterId};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::machine::realize::{BindCtx, Instance};
+use rsemu_core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::space::{AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult};
+use rsemu_core::space::{Region, RegionRef, RequesterId};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
 
 use super::queue::{Descriptor, Layout, QUEUE_SIZE_MAX, Queue};
 use super::{Backend, VENDOR_ID};
@@ -194,7 +194,7 @@ struct Links {
     /// The net the interrupt pin drives, so a board's device tree can look
     /// its number up in its own interrupt controller's pin table. See the
     /// `DtSource` implementations at the bottom of this file.
-    irq_wire: Option<crate::core::wire::WireId>,
+    irq_wire: Option<rsemu_core::wire::WireId>,
 }
 
 impl fmt::Debug for Registers {
@@ -700,7 +700,7 @@ impl MemOps for Registers {
             .with_natural_alignment(true)
             .with_endian(Endian::Little)
             .with_allow_bulk(false)
-            .with_masters(crate::core::space::Masters::ALL)
+            .with_masters(rsemu_core::space::Masters::ALL)
             .with_drives_data_bus(true)
     }
 }
@@ -721,19 +721,18 @@ impl MemOps for Registers {
 // way wants.
 
 #[cfg(feature = "dev-riscv")]
-impl crate::core::dt::riscv::DtSource for Registers {
-    fn dt_spec(&self) -> crate::core::dt::riscv::NodeSpec {
-        let mut spec =
-            crate::core::dt::riscv::NodeSpec::peripheral("virtio_mmio", &["virtio,mmio"]);
+impl rsemu_core::dt::riscv::DtSource for Registers {
+    fn dt_spec(&self) -> rsemu_core::dt::riscv::NodeSpec {
+        let mut spec = rsemu_core::dt::riscv::NodeSpec::peripheral("virtio_mmio", &["virtio,mmio"]);
         spec.irq_wire = self.links.lock().irq_wire;
         spec
     }
 }
 
 #[cfg(feature = "dev-arm")]
-impl crate::core::dt::arm::DtSource for Registers {
-    fn dt_spec(&self) -> crate::core::dt::arm::NodeSpec {
-        let mut spec = crate::core::dt::arm::NodeSpec::peripheral("virtio_mmio", &["virtio,mmio"]);
+impl rsemu_core::dt::arm::DtSource for Registers {
+    fn dt_spec(&self) -> rsemu_core::dt::arm::NodeSpec {
+        let mut spec = rsemu_core::dt::arm::NodeSpec::peripheral("virtio_mmio", &["virtio,mmio"]);
         spec.irq_wire = self.links.lock().irq_wire;
         spec
     }
@@ -755,16 +754,16 @@ impl Device for VirtioMmio {
         // reads the one its own boot ROM was built against, so publishing into
         // the other costs a weak pointer nobody follows.
         #[cfg(feature = "dev-riscv")]
-        crate::core::dt::riscv::publish(
+        rsemu_core::dt::riscv::publish(
             ctx.machine_objects(),
             &self.region,
-            Arc::downgrade(&self.regs) as alloc::sync::Weak<dyn crate::core::dt::riscv::DtSource>,
+            Arc::downgrade(&self.regs) as alloc::sync::Weak<dyn rsemu_core::dt::riscv::DtSource>,
         )?;
         #[cfg(feature = "dev-arm")]
-        crate::core::dt::arm::publish(
+        rsemu_core::dt::arm::publish(
             ctx.machine_objects(),
             &self.region,
-            Arc::downgrade(&self.regs) as alloc::sync::Weak<dyn crate::core::dt::arm::DtSource>,
+            Arc::downgrade(&self.regs) as alloc::sync::Weak<dyn rsemu_core::dt::arm::DtSource>,
         )?;
         Ok(())
     }

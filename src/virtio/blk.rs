@@ -24,10 +24,10 @@
 //! # The backing store is a `Medium`
 //!
 //! The same seam an `ata.disk`'s platter and an NVMe
-//! namespace use — [`dev::medium::Medium`](crate::dev::medium::Medium) — and for the
-//! same three reasons. A [`RamStore`](crate::core::space::RamStore) is what a
+//! namespace use — [`dev::medium::Medium`](rsemu_core::dev::medium::Medium) — and for the
+//! same three reasons. A [`RamStore`](rsemu_core::space::RamStore) is what a
 //! machine file's media slot gives, which is `no_std` and is what a wasm build
-//! runs on; a [`dev::blk::Image`](crate::dev::blk) is a host file through
+//! runs on; a [`dev::blk::Image`](rsemu_dev_storage::blk) is a host file through
 //! `fstool::BlockDevice`, so `rsemu run riscv-virt --drive disk=root.qcow2`
 //! boots off a sparse image that stays on disk rather than a copy of it in
 //! host memory; and the snapshot policy arrives with the medium instead of
@@ -57,9 +57,9 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::error::{Error, Result};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::dev::medium::{Medium, Snapshot};
+use rsemu_core::dev::medium::{Medium, Snapshot};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
 
 use super::queue::{Descriptor, Queue};
 use super::{Backend, DEVICE_ID_BLOCK};

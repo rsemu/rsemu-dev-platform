@@ -9,7 +9,7 @@ fn words(rom: &BootRom) -> Vec<u32> {
 }
 
 fn rom(entry: u64) -> BootRom {
-    let props = Props::new().with("entry", crate::core::props::Value::Addr(entry));
+    let props = Props::new().with("entry", rsemu_core::props::Value::Addr(entry));
     BootRom::new(&props).expect("a boot ROM with a default everything else")
 }
 
@@ -49,7 +49,7 @@ fn the_stub_points_x0_at_the_tree_and_x4_at_the_entry() {
 
 /// A two-processor ROM with its release table a page into DRAM.
 fn smp_rom() -> BootRom {
-    use crate::core::props::Value;
+    use rsemu_core::props::Value;
     let props = Props::new()
         .with("entry", Value::Addr(0x4020_0000))
         .with("cpus", 2u64)
@@ -151,7 +151,7 @@ fn a_psci_board_parks_its_secondaries_on_the_table_the_tree_does_not_mention() {
     // processors still have to wait *somewhere*, and a parking loop given
     // address zero would load the ROM's own first instruction word and
     // branch to it.
-    use crate::core::props::Value;
+    use rsemu_core::props::Value;
     let props = Props::new()
         .with("cpus", 2u64)
         .with("release-addr", Value::Addr(0x4000_1000));
@@ -179,7 +179,7 @@ fn a_multiprocessor_rom_without_a_release_table_is_refused() {
     // And a table a 64-bit store cannot land on squarely.
     let props = Props::new()
         .with("cpus", 2u64)
-        .with("release-addr", crate::core::props::Value::Addr(0x4000_1004));
+        .with("release-addr", rsemu_core::props::Value::Addr(0x4000_1004));
     assert!(BootRom::new(&props).is_err(), "misaligned");
 }
 
@@ -209,7 +209,7 @@ fn the_unused_vector_slots_hold_a_handler_that_stops_the_machine() {
     // With no firmware to call there is nothing to do but stop moving.
     let props = Props::new()
         .with("psci", "none")
-        .with("entry", crate::core::props::Value::Addr(0x4020_0000));
+        .with("entry", rsemu_core::props::Value::Addr(0x4020_0000));
     let quiet = BootRom::new(&props).expect("a board with no PSCI");
     assert_eq!(quiet.catch(), alloc::vec![asm::b(0)]);
 }
@@ -223,7 +223,7 @@ fn the_vector_table_is_sixteen_slots_and_the_tree_starts_after_it() {
 
 #[test]
 fn a_rom_with_no_room_for_a_tree_is_refused_at_construction() {
-    let props = Props::new().with("size", crate::core::props::Value::Size(0x40));
+    let props = Props::new().with("size", rsemu_core::props::Value::Size(0x40));
     let e = BootRom::new(&props).expect_err("too small").to_string();
     assert!(e.contains("device tree"), "{e}");
 }
@@ -231,7 +231,7 @@ fn a_rom_with_no_room_for_a_tree_is_refused_at_construction() {
 #[test]
 fn a_ramdisk_with_no_address_is_refused_rather_than_described_wrongly() {
     let bytes: alloc::sync::Arc<[u8]> = alloc::vec![0u8; 16].into();
-    let props = Props::new().with("initrd", crate::core::props::Media::new("initrd", bytes));
+    let props = Props::new().with("initrd", rsemu_core::props::Media::new("initrd", bytes));
     let e = BootRom::new(&props).expect_err("no address").to_string();
     assert!(e.contains("initrd-addr"), "{e}");
 }

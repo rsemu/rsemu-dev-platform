@@ -5,7 +5,7 @@
 
 // Every board is optional; a build with none still compiles this module.
 #[allow(unused_imports)]
-use crate::machine::{BuiltinImage, Catalog, CatalogEntry};
+use rsemu_core::machine::{BuiltinImage, Catalog, CatalogEntry};
 
 /// A minimal AArch64 board, when this build has an A64 core.
 ///
@@ -143,32 +143,32 @@ pub static RISCV_VIRT_SMP: CatalogEntry = CatalogEntry {
 /// If a board or template of the same name and different text is already in
 /// the catalog, or registering a family fails.
 #[allow(unused_variables)]
-pub(crate) fn register(c: &mut Catalog) -> crate::core::Result<()> {
+pub(crate) fn register(c: &mut Catalog) -> rsemu_core::Result<()> {
     #[cfg(feature = "machine-a64-mini")]
     {
-        crate::cpu::arm::register(c)?;
+        rsemu_cpu_arm::register(c)?;
         c.add_machine(&A64_MINI)?;
     }
     #[cfg(feature = "machine-arm64-virt")]
     {
-        crate::cpu::arm::register(c)?;
+        rsemu_cpu_arm::register(c)?;
         c.add_machine(&ARM64_VIRT)?;
         c.add_machine(&ARM64_VIRT_SMP)?;
     }
     #[cfg(feature = "machine-arm926")]
     {
-        crate::cpu::arm::register(c)?;
+        rsemu_cpu_arm::register(c)?;
         c.add_machine(&ARM926)?;
     }
     #[cfg(feature = "machine-ne2k-mini")]
     {
-        crate::cpu::z80::register(c)?;
+        rsemu_cpu_z80::register(c)?;
         c.add_machine(&NE2K_MINI)?;
     }
     #[cfg(feature = "machine-riscv-virt")]
     {
-        crate::cpu::riscv::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_riscv::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&RISCV_VIRT)?;
         c.add_machine(&RISCV_VIRT_SMP)?;
     }

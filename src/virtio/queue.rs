@@ -30,8 +30,8 @@
 
 use alloc::vec::Vec;
 
-use crate::core::space::{AddressSpace, MemAttrs, MemResult, RequesterId};
-use crate::core::value::Width;
+use rsemu_core::space::{AddressSpace, MemAttrs, MemResult, RequesterId};
+use rsemu_core::value::Width;
 
 /// `VIRTQ_DESC_F_NEXT` — the buffer continues in `next` (§2.7.5).
 pub const DESC_F_NEXT: u16 = 1;

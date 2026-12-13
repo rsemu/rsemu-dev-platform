@@ -1,8 +1,8 @@
 use super::*;
-use crate::core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
-use crate::core::value::Width;
-use crate::dev::virtio::queue::{DESC_F_NEXT, DESC_F_WRITE, Layout};
+use crate::virtio::queue::{DESC_F_NEXT, DESC_F_WRITE, Layout};
 use alloc::sync::Arc;
+use rsemu_core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
+use rsemu_core::value::Width;
 
 const DESC: u64 = 0x1000;
 const BUF: u64 = 0x5000;
@@ -73,7 +73,7 @@ fn a_writable_chain_is_filled_and_the_length_reported() {
 
 #[test]
 fn a_chain_claiming_more_than_any_driver_wants_is_answered_short() {
-    use crate::core::space::UnassignedPolicy;
+    use rsemu_core::space::UnassignedPolicy;
     // Eight descriptors of 64 MiB each, aimed where nothing is mapped, on
     // a bus that swallows such writes. §5.4.6.2 lets the device use less
     // than the buffer, and it has to: the alternative is generating
@@ -149,7 +149,7 @@ fn a_reset_puts_the_stream_back_to_the_seed() {
 
 #[test]
 fn a_snapshot_carries_the_position_and_not_just_the_seed() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     let saved = VirtioRng::new(5);
     let mut skip = [0u8; 24];

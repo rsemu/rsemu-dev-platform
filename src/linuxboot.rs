@@ -75,14 +75,14 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region, RegionRef, RequesterId,
 };
-use crate::core::sync::{LockRank, Mutex};
-use crate::machine::realize::{BindCtx, Instance};
+use rsemu_core::sync::{LockRank, Mutex};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "x86.linuxboot";
@@ -365,11 +365,11 @@ impl LinuxBoot {
         let mut r = props.reader();
         let kernel = r
             .optional_media("kernel")?
-            .map(crate::core::props::Media::to_bytes)
+            .map(rsemu_core::props::Media::to_bytes)
             .unwrap_or_else(|| Arc::from(&[][..]));
         let initrd = r
             .optional_media("initrd")?
-            .map(crate::core::props::Media::to_bytes)
+            .map(rsemu_core::props::Media::to_bytes)
             .unwrap_or_else(|| Arc::from(&[][..]));
         let cmdline = r.or("cmdline", String::new())?;
         let basemem = r.or_size("basemem", DEFAULT_BASEMEM)?;
@@ -790,7 +790,7 @@ impl Instance for LinuxBoot {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -799,14 +799,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(LinuxBoot::new(props)?)))
 }
 
 /// What the validator should know about `x86.linuxboot`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PropSchema};
     let mut schema = ClassSchema::new(CLASS_NAME);
     for spec in CLASS.properties {
         schema = schema.prop(PropSchema::new(spec.name, spec.kind));

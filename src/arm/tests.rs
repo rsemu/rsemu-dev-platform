@@ -15,11 +15,11 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::space::MemAttrs;
-use crate::core::value::Width;
-use crate::cpu::arm::a64::sysreg::enc;
-use crate::host::chardev::{CharPort, ports};
-use crate::machine::Machine;
+use rsemu_core::host::chardev::{CharPort, ports};
+use rsemu_core::machine::Machine;
+use rsemu_core::space::MemAttrs;
+use rsemu_core::value::Width;
+use rsemu_cpu_arm::a64::sysreg::enc;
 
 use super::loader::{HEADER_LEN, IMAGE_MAGIC};
 use super::power::{Request, Signal, signals};
@@ -29,12 +29,12 @@ use super::power::{Request, Signal, signals};
 /// device family's tests name only the families they need
 /// (`docs/split/design.md` §2.5).
 mod catalog {
-    use crate::core::{Registry, Result};
-    use crate::machine::{BuildOptions, Catalog, CatalogEntry};
+    use rsemu_core::machine::{BuildOptions, Catalog, CatalogEntry};
+    use rsemu_core::{Registry, Result};
 
     fn family() -> Catalog {
         let mut c = Catalog::new();
-        crate::dev::platform::register(&mut c).expect("the platform family composes");
+        crate::register(&mut c).expect("the platform family composes");
         c
     }
 
@@ -239,7 +239,7 @@ fn board_params(name: &'static str, kernel: &[u8], params: &[(&str, &str)]) -> B
         options = options.with_param(*name, (*value).to_string());
     }
     let registry = catalog::registry().expect("the catalog agrees with itself");
-    let machine = match crate::machine::build(entry.name, entry.source, &registry, &options) {
+    let machine = match rsemu_core::machine::build(entry.name, entry.source, &registry, &options) {
         Ok(m) => m,
         Err(e) => panic!("{name} does not build: {e}"),
     };
@@ -439,15 +439,9 @@ fn the_virtio_devices_are_discoverable_at_the_addresses_the_board_maps() {
             .read(at, Width::U32, MemAttrs::DEFAULT)
             .expect("the transport answers")
     };
-    assert_eq!(read(BLK) as u32, crate::dev::virtio::mmio::MAGIC);
-    assert_eq!(
-        read(BLK + 0x004),
-        u64::from(crate::dev::virtio::mmio::VERSION)
-    );
-    assert_eq!(
-        read(BLK + 0x008),
-        u64::from(crate::dev::virtio::DEVICE_ID_BLOCK)
-    );
+    assert_eq!(read(BLK) as u32, crate::virtio::mmio::MAGIC);
+    assert_eq!(read(BLK + 0x004), u64::from(crate::virtio::mmio::VERSION));
+    assert_eq!(read(BLK + 0x008), u64::from(crate::virtio::DEVICE_ID_BLOCK));
     // The configuration space reports the capacity in sectors — `storage`,
     // which `board` sets to 64 KiB so that the platter is not the largest
     // thing these tests allocate.
@@ -459,7 +453,7 @@ fn the_virtio_devices_are_discoverable_at_the_addresses_the_board_maps() {
     );
     assert_eq!(
         read(RNG + 0x008),
-        u64::from(crate::dev::virtio::DEVICE_ID_ENTROPY)
+        u64::from(crate::virtio::DEVICE_ID_ENTROPY)
     );
 }
 
@@ -529,7 +523,7 @@ fn a_program_prints_through_the_pl011() {
 
 /// `SYSTEM_OFF`, which is the only way a headless test ends on purpose.
 fn poweroff(p: &mut Program) {
-    p.extend(load32(0, crate::cpu::arm::a64::psci::fid::SYSTEM_OFF));
+    p.extend(load32(0, rsemu_cpu_arm::a64::psci::fid::SYSTEM_OFF));
     p.push(SMC0);
     p.push(b(0));
 }
@@ -551,7 +545,7 @@ fn a_psci_system_off_reaches_the_boards_power_controller() {
 
 #[test]
 fn psci_version_reports_one_point_zero_to_the_guest() {
-    use crate::cpu::arm::a64::psci::fid;
+    use rsemu_cpu_arm::a64::psci::fid;
     let mut p = Program::new();
     // x0 = PSCI_VERSION; smc; store the answer in DRAM.
     p.extend(load32(0, fid::VERSION));
@@ -727,7 +721,7 @@ fn a_kernel_that_is_not_an_image_is_refused_by_name() {
         .with_param("ram", String::from("8M"))
         .with_param("storage", String::from("64K"));
     let registry = catalog::registry().expect("a registry");
-    let e = crate::machine::build(entry.name, entry.source, &registry, &options)
+    let e = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .expect_err("a kernel with no magic must be refused")
         .to_string();
     assert!(e.contains("ARM"), "{e}");

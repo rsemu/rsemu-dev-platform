@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::props::Value;
 use alloc::string::ToString;
+use rsemu_core::props::Value;
 
 #[test]
 fn a_block_device_needs_a_medium() {
@@ -18,9 +18,9 @@ fn a_medium_the_host_installed_wins_over_the_machine_files_size() {
     // `--drive disk=root.qcow2` in the small: the run installs a medium
     // under the slot the machine file names, and it brings its own
     // capacity. A run that named an image file meant it.
-    use crate::core::hosts::HostObjects;
-    use crate::core::space::RamStore;
-    use crate::dev::medium;
+    use rsemu_core::dev::medium;
+    use rsemu_core::hosts::HostObjects;
+    use rsemu_core::space::RamStore;
 
     let hosts = alloc::sync::Arc::new(HostObjects::new());
     let store: Arc<dyn Medium> = Arc::new(RamStore::new(8 * 512));
@@ -50,11 +50,11 @@ fn an_entropy_device_takes_a_seed_and_nothing_else() {
 
 #[test]
 fn both_classes_register_and_bind() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("fresh registry");
     assert!(registry.get(BLK_CLASS_NAME).is_some());
     assert!(registry.get(RNG_CLASS_NAME).is_some());
-    let mut bindings = crate::machine::Bindings::new();
+    let mut bindings = rsemu_core::machine::Bindings::new();
     bind(&mut bindings).expect("fresh bindings");
     assert_eq!(bindings.len(), 2);
     assert_eq!(schemas().len(), 2);

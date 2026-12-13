@@ -17,9 +17,9 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::device::DebugTranslation;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -70,8 +70,9 @@ fn firmware() -> Vec<u8> {
 /// Build the board out of the catalog with `image` in its `firmware` slot and
 /// `params` overriding the file's defaults.
 fn boot_with(image: Vec<u8>, params: &[(&str, &str)]) -> Machine {
-    let entry = catalog::machine("arm926").expect("this build ships arm926");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let catalog = common::catalog();
+    let entry = catalog.machine("arm926").expect("this build ships arm926");
+    let mut options = catalog.build_options();
     options.realize.media.insert("firmware", image);
     for (name, value) in params {
         options
@@ -79,8 +80,7 @@ fn boot_with(image: Vec<u8>, params: &[(&str, &str)]) -> Machine {
             .params
             .push((name.to_string(), value.to_string()));
     }
-    let registry = catalog::registry().expect("a registry");
-    match crate::common::machine::build(entry.name, entry.source, &registry, &options) {
+    match rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options) {
         Ok(m) => m,
         Err(e) => panic!("the board does not realize: {e}"),
     }
@@ -312,20 +312,20 @@ fn boot_mmu() -> Machine {
 
 #[test]
 fn the_machine_file_asks_for_a_cp15_and_gets_one() {
+    let catalog = common::catalog();
     // The whole mechanism, from the outside: a property on the CPU object. If
     // this fails, everything below it is measuring something else.
     let m = boot_with(mmu_firmware(), &[("cp15", "none")]);
     assert!(m.device("cpu").is_some());
     // And the name has to be one the core knows.
-    let entry = catalog::machine("arm926").expect("this build ships arm926");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let entry = catalog.machine("arm926").expect("this build ships arm926");
+    let mut options = catalog.build_options();
     options.realize.media.insert("firmware", firmware());
     options
         .resolve
         .params
         .push(("cp15".to_string(), "cortex-a9".to_string()));
-    let registry = catalog::registry().expect("a registry");
-    let err = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let err = rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .expect_err("`cortex-a9` is not a CP15 this core has");
     let message = format!("{err}");
     assert!(

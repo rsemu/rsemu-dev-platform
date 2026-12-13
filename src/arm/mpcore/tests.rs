@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
 /// A sink that records the last level it was told and counts rising edges.
 #[derive(Debug, Default)]
@@ -103,7 +103,7 @@ impl Bench {
 /// The register file behind a window.
 fn ops(region: &RegionRef) -> Arc<dyn MemOps> {
     match region.kind() {
-        crate::core::space::RegionKind::Io(ops) => Arc::clone(ops),
+        rsemu_core::space::RegionKind::Io(ops) => Arc::clone(ops),
         _ => panic!("every window here is an I/O region"),
     }
 }

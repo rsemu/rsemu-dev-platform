@@ -58,8 +58,8 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::Machine;
 use rsemu_core::sched::ThreadingMode;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
@@ -88,13 +88,14 @@ const CYCLES_PER_TICK: u64 = 100;
 const ROUND_TICKS: u64 = 10_000;
 
 fn board(name: &str, program: &[u32], mode: ThreadingMode) -> Machine {
-    let entry = catalog::machine(name).expect("this build ships the board");
+    let catalog = common::catalog();
+    let entry = catalog.machine(name).expect("this build ships the board");
     let mut code = Vec::with_capacity(program.len() * 4);
     for word in program {
         code.extend_from_slice(&word.to_le_bytes());
     }
-    let mut options = catalog::build_options()
-        .expect("the catalog agrees with itself")
+    let mut options = catalog
+        .build_options()
         .with_media("firmware", code)
         .with_media("flash0", Vec::new())
         .with_media("flash1", Vec::new())
@@ -103,8 +104,7 @@ fn board(name: &str, program: &[u32], mode: ThreadingMode) -> Machine {
         .with_param("ram", "16M".to_string());
     options.realize.threading = Some(mode);
     options.realize.scheduler.workers = 2;
-    let registry = catalog::registry().expect("a registry");
-    crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .unwrap_or_else(|e| panic!("{name} does not build: {e}"))
 }
 

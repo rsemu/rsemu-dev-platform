@@ -29,8 +29,8 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -175,9 +175,12 @@ fn program(alarm: i32) -> Vec<u8> {
 }
 
 fn board(engine: &str, quantum_ns: u64, alarm: i32) -> Machine {
+    let catalog = common::catalog();
     let firmware = program(alarm);
-    let entry = catalog::machine("riscv-virt").expect("this build ships riscv-virt");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let entry = catalog
+        .machine("riscv-virt")
+        .expect("this build ships riscv-virt");
+    let mut options = catalog.build_options();
     options
         .realize
         .media
@@ -198,8 +201,7 @@ fn board(engine: &str, quantum_ns: u64, alarm: i32) -> Machine {
             .params
             .push((String::from(key), String::from(value)));
     }
-    let registry = catalog::registry().expect("a registry");
-    crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .unwrap_or_else(|e| panic!("riscv-virt does not build with engine={engine}: {e}"))
 }
 

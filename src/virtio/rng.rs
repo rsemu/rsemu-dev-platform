@@ -27,14 +27,14 @@
 //!
 //! # The generator
 //!
-//! [`core::rand::Stream`](crate::core::rand::Stream), which is SplitMix64 —
+//! [`core::rand::Stream`](rsemu_core::rand::Stream), which is SplitMix64 —
 //! Steele, Lea and Flood, *Fast Splittable Pseudorandom Number Generators*
 //! (OOPSLA 2014). It used to be written out here, and moved when `st.rng`
 //! needed the same four lines and the same determinism argument; the byte
 //! stream and the snapshot encoding are unchanged.
 //!
 //! What this device does **not** do is
-//! [`derive_seed`](crate::core::rand::derive_seed) its stream from its instance
+//! [`derive_seed`](rsemu_core::rand::derive_seed) its stream from its instance
 //! path the way `st.rng` does. It predates that convention and its seed is
 //! written into four shipped machine files, so deriving here would silently
 //! change what every one of those boards hands its guest.
@@ -42,12 +42,12 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Export, ExportId};
-use crate::core::entropy::EntropyMeter;
-use crate::core::error::Result;
-use crate::core::rand::Stream;
-use crate::core::state::{ChunkReader, ChunkWriter};
-use crate::core::sync::{LockRank, Mutex};
+use rsemu_core::device::{Export, ExportId};
+use rsemu_core::entropy::EntropyMeter;
+use rsemu_core::error::Result;
+use rsemu_core::rand::Stream;
+use rsemu_core::state::{ChunkReader, ChunkWriter};
+use rsemu_core::sync::{LockRank, Mutex};
 
 use super::queue::{Descriptor, Queue};
 use super::{Backend, DEVICE_ID_ENTROPY};

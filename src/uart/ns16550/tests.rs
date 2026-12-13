@@ -1,8 +1,8 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-use crate::host::chardev::CharPort;
+use rsemu_core::host::chardev::CharPort;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
 fn wired() -> (Uart16550, Arc<CharPort>) {
     let port = Arc::new(CharPort::new());

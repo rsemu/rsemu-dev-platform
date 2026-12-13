@@ -20,9 +20,9 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::device::DebugTranslation;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 use rsemu_cpu_arm::a64::sysreg::enc;
@@ -216,8 +216,11 @@ fn firmware() -> Vec<u8> {
 /// Build the board out of the catalog with `image` in its `firmware` slot and
 /// `params` overriding the file's defaults.
 fn boot_with(image: Vec<u8>, params: &[(&str, &str)]) -> Machine {
-    let entry = catalog::machine("a64-mini").expect("this build ships a64-mini");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let catalog = common::catalog();
+    let entry = catalog
+        .machine("a64-mini")
+        .expect("this build ships a64-mini");
+    let mut options = catalog.build_options();
     options.realize.media.insert("firmware", image);
     for (name, value) in params {
         options
@@ -225,8 +228,7 @@ fn boot_with(image: Vec<u8>, params: &[(&str, &str)]) -> Machine {
             .params
             .push((name.to_string(), value.to_string()));
     }
-    let registry = catalog::registry().expect("a registry");
-    match crate::common::machine::build(entry.name, entry.source, &registry, &options) {
+    match rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options) {
         Ok(m) => m,
         Err(e) => panic!("the board does not realize: {e}"),
     }
@@ -430,15 +432,17 @@ fn the_part_the_machine_file_names_decides_what_decodes() {
 /// acts (`ROADMAP.md` §4.4).
 #[test]
 fn an_unknown_part_is_refused_at_construction() {
-    let entry = catalog::machine("a64-mini").expect("this build ships a64-mini");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let catalog = common::catalog();
+    let entry = catalog
+        .machine("a64-mini")
+        .expect("this build ships a64-mini");
+    let mut options = catalog.build_options();
     options.realize.media.insert("firmware", firmware());
     options
         .resolve
         .params
         .push(("part".to_string(), "cortex-a9".to_string()));
-    let registry = catalog::registry().expect("a registry");
-    let err = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let err = rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .expect_err("a Cortex-A9 is not an AArch64 part");
     let text = format!("{err}");
     assert!(

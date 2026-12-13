@@ -37,10 +37,10 @@
 //! It is published **from `Device::realize`**, not from a constructor.
 //! Announcing yourself into a table a sibling reads is an outward action and
 //! `CLAUDE.md`'s two-phase rule puts those in realize — which is the mirror of
-//! [`core::hosts`](crate::core::hosts)'s other half, where *acquiring* a port
+//! [`core::hosts`](rsemu_core::hosts)'s other half, where *acquiring* a port
 //! is allocation and stays in `new`. The table itself is one of those host
 //! objects, and it belongs to the one machine: [`table`] opens it from
-//! [`RealizeCtx::machine_objects`](crate::core::RealizeCtx::machine_objects),
+//! [`RealizeCtx::machine_objects`](rsemu_core::RealizeCtx::machine_objects),
 //! and [`BootRom`] holds the same handle as a field so the generator can read
 //! it back at reset.
 //!
@@ -53,7 +53,7 @@
 //! # When the tree is built
 //!
 //! At **reset**, never at construction or bind. `machine::realize` builds wires
-//! *after* it binds devices, so a device does not learn the [`WireId`](crate::core::wire::WireId) its IRQ
+//! *after* it binds devices, so a device does not learn the [`WireId`](rsemu_core::wire::WireId) its IRQ
 //! pin drives until `Device::connect`, which runs later still. Reset is the
 //! first moment the whole graph exists, and realize ends with a cold reset, so
 //! a freshly built machine has a freshly built tree.
@@ -64,14 +64,14 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::error::{Error, Result};
-use crate::core::space::{AddressSpace, RegionKind, RegionRef};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::space::{AddressSpace, RegionKind, RegionRef};
 
-use crate::core::dt::fdt::FdtWriter;
+use rsemu_core::dt::fdt::FdtWriter;
 
-/// The publication seam, which lives in [`core::dt::riscv`](crate::core::dt::riscv) so a
+/// The publication seam, which lives in [`core::dt::riscv`](rsemu_core::dt::riscv) so a
 /// device of any family can describe itself; re-exported at its old path.
-pub use crate::core::dt::riscv::{
+pub use rsemu_core::dt::riscv::{
     DtSource, KIND, NodeKind, NodeSpec, Publications, publish, table, table_for,
 };
 
@@ -471,7 +471,7 @@ pub fn describe(dtb: &[u8]) -> Result<String> {
             .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
             .ok_or_else(|| Error::State("device tree is truncated".to_string()))
     };
-    if word(0)? != crate::core::dt::fdt::FDT_MAGIC {
+    if word(0)? != rsemu_core::dt::fdt::FDT_MAGIC {
         return Err(Error::State("not a flattened device tree".to_string()));
     }
     let off_struct = word(8)? as usize;

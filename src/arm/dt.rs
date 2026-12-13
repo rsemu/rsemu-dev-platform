@@ -47,7 +47,7 @@
 //! **from `Device::realize`**, not from a constructor: announcing yourself
 //! into a table others read is an outward action, where *acquiring* a host
 //! object is allocation and stays in `new`
-//! ([`core::hosts`](crate::core::hosts)).
+//! ([`core::hosts`](rsemu_core::hosts)).
 //!
 //! Keyed by *region identity*, not by name or instance path: a region is
 //! allocated once by its device and lives exactly as long as it, so no two
@@ -56,7 +56,7 @@
 //! # When the tree is built
 //!
 //! At **reset**, never at construction or bind. `machine::realize` builds
-//! wires *after* it binds devices, so a device does not learn the [`WireId`](crate::core::wire::WireId)
+//! wires *after* it binds devices, so a device does not learn the [`WireId`](rsemu_core::wire::WireId)
 //! its IRQ pin drives until `Device::connect`, which runs later still. Reset
 //! is the first moment the whole graph exists, and realize ends with a cold
 //! reset, so a freshly built machine has a freshly built tree.
@@ -79,14 +79,14 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::error::{Error, Result};
-use crate::core::space::{AddressSpace, RegionKind, RegionRef};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::space::{AddressSpace, RegionKind, RegionRef};
 
-use crate::core::dt::fdt::FdtWriter;
+use rsemu_core::dt::fdt::FdtWriter;
 
-/// The publication seam, which lives in [`core::dt::arm`](crate::core::dt::arm) so a
+/// The publication seam, which lives in [`core::dt::arm`](rsemu_core::dt::arm) so a
 /// device of any family can describe itself; re-exported at its old path.
-pub use crate::core::dt::arm::{
+pub use rsemu_core::dt::arm::{
     DtSource, IntSpec, KIND, NodeKind, NodeSpec, Publications, publish, table, table_for,
 };
 
@@ -497,7 +497,7 @@ pub fn describe(dtb: &[u8]) -> Result<String> {
             .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
             .ok_or_else(|| Error::State(format!("device tree is truncated at {at:#x}")))
     };
-    if word(0)? != crate::core::dt::fdt::FDT_MAGIC {
+    if word(0)? != rsemu_core::dt::fdt::FDT_MAGIC {
         return Err(Error::State("not a flattened device tree".to_string()));
     }
     // Byte offsets into the header, not word indices: the ten fields sit at

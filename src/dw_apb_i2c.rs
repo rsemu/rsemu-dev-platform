@@ -4,7 +4,7 @@
 //! The RP2350's `I2C0`/`I2C1` (`rp.i2c`) and the
 //! K210's `I2C0`–`I2C2` (`k210.i2c`) are the same
 //! IP in two configurations. This module is the controller itself — the
-//! command FIFO, the timed bus transactions on [`crate::bus::i2c`], the
+//! command FIFO, the timed bus transactions on [`rsemu_bus::i2c`], the
 //! transmit aborts, the interrupt and DMA-request levels, the slave, and on
 //! observed lines the bit-level waveform — and each chip's class is what is
 //! around it: the address decode, the pins, the reset line. The behaviour
@@ -41,16 +41,16 @@ use alloc::collections::VecDeque;
 use alloc::string::ToString;
 use alloc::sync::Arc;
 
-use crate::bus::i2c::{
+use rsemu_bus::i2c::{
     Ack, Address, BYTE_HALF_PERIODS, Direction, GENERAL_CALL, I2cBus, START_HALF_PERIODS,
     STOP_HALF_PERIODS, Transaction,
 };
-use crate::core::error::{BusError, Error, Result};
-use crate::core::sched::LazyLink;
-use crate::core::space::{MemAttrs, MemResult};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{Level, WireSource};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::sched::LazyLink;
+use rsemu_core::space::{MemAttrs, MemResult};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{Level, WireSource};
 
 /// A chip's choice of the `DW_apb_i2c` synthesis parameters (module docs).
 #[derive(Debug, PartialEq, Eq)]

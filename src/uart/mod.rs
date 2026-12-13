@@ -1,7 +1,6 @@
 //! Serial ports.
 //!
-//! One chip so far, and one feature per chip as everywhere else under
-//! [`dev`](crate::dev):
+//! Each UART has its own feature gate.
 //!
 //! | Module | Feature | Covers |
 //! | --- | --- | --- |

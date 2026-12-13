@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::wire::{Wire, WireIdAllocator};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::wire::{Wire, WireIdAllocator};
 
 fn plic() -> Plic {
     Plic::build(31, 1, true)
@@ -251,7 +251,7 @@ fn an_access_that_is_not_an_aligned_word_is_refused() {
 
 #[test]
 fn a_snapshot_round_trips_the_whole_block() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     let (saved, _probe) = armed();
     saved.set_source(10, true);

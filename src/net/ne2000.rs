@@ -52,7 +52,7 @@
 //! A frame arrives when the outside says, not when the guest's clock says, so
 //! delivery has to be pinned to a **virtual** tick or the machine stops being
 //! reproducible ([`link`](super::link) argues the case at length). This device
-//! is therefore [lazy](crate::core::device::Device::is_lazy): it holds its own
+//! is therefore [lazy](rsemu_core::device::Device::is_lazy): it holds its own
 //! tick in its own clock domain, publishes the tick of the next queued arrival
 //! through [`Device::next_event_tick`], and the scheduler stops the world at
 //! exactly that tick and calls [`Device::advance_to`]. A guest register access
@@ -82,16 +82,16 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireSource};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireSource};
 
 use super::link::{MAX_FRAME_LEN, MIN_FRAME_LEN, MacAddr, NetLink, ports};
 
@@ -1224,7 +1224,7 @@ impl Device for Ne2000 {
         self.regs.next_event()
     }
 
-    fn attach_lazy(&self, handle: crate::core::sched::LazyHandle) {
+    fn attach_lazy(&self, handle: rsemu_core::sched::LazyHandle) {
         *self.regs.lazy.lock() = Some(handle);
     }
 
@@ -1333,7 +1333,7 @@ impl Instance for Ne2000 {}
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1342,14 +1342,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Ne2000::new(props)?)))
 }
 
 /// What the validator should know about `net.ne2000`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("link", ValueKind::Str))
         .prop(PropSchema::new("mac", ValueKind::Str))

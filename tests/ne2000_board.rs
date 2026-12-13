@@ -41,9 +41,9 @@ mod common;
 
 use std::sync::Arc;
 
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::hosts::HostObjects;
+use rsemu_core::machine::Machine;
 use rsemu_core::record::{InputLog, Recorder};
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
@@ -372,16 +372,18 @@ fn boot() -> (Machine, Arc<NetPort>) {
 
 /// [`boot`], against a host-object table the caller supplies and keeps.
 fn boot_with_hosts(hosts: Arc<HostObjects>) -> (Machine, Arc<NetPort>, Arc<HostObjects>) {
-    let entry = catalog::machine("ne2k-mini").expect("this build ships ne2k-mini");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let catalog = common::catalog();
+    let entry = catalog
+        .machine("ne2k-mini")
+        .expect("this build ships ne2k-mini");
+    let mut options = catalog.build_options();
     options.realize.media.insert("firmware", firmware());
     options.realize.hosts = Arc::clone(&hosts);
-    let registry = catalog::registry().expect("a registry");
-    let machine = match crate::common::machine::build(entry.name, entry.source, &registry, &options)
-    {
-        Ok(m) => m,
-        Err(e) => panic!("the board does not realize: {e}"),
-    };
+    let machine =
+        match rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options) {
+            Ok(m) => m,
+            Err(e) => panic!("the board does not realize: {e}"),
+        };
     // The same name the machine file gave the card resolves, from out here, to
     // the same port object the card is holding.
     let port = ports::open(&hosts, "net0").expect("the board opened a net port");
@@ -658,6 +660,7 @@ fn a_recorded_arrival_replays_to_the_same_hash() {
 
 #[test]
 fn a_board_whose_nic_has_no_channel_refuses_to_build() {
+    let catalog = common::catalog();
     // The seal, on this board: the card opens `netdev:net0` from its own
     // `new(props)`, so a recorder that has not registered that channel would
     // have produced a recording with no network in it.
@@ -665,12 +668,13 @@ fn a_board_whose_nic_has_no_channel_refuses_to_build() {
     let hosts = Arc::new(HostObjects::new());
     hosts.seal(Arc::clone(&recorder)).expect("an empty table");
 
-    let entry = catalog::machine("ne2k-mini").expect("this build ships ne2k-mini");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let entry = catalog
+        .machine("ne2k-mini")
+        .expect("this build ships ne2k-mini");
+    let mut options = catalog.build_options();
     options.realize.media.insert("firmware", firmware());
     options.realize.hosts = hosts;
-    let registry = catalog::registry().expect("a registry");
-    let err = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let err = rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .expect_err("the card's arrivals have no channel");
     let text = format!("{err}");
     assert!(

@@ -39,7 +39,7 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
+use rsemu_core::machine::Machine;
 
 /// An RV64I loop for the `virt` board's firmware slot, loaded at `0x8000_0000`.
 ///
@@ -69,9 +69,12 @@ const PROGRAM: [u32; 12] = [
 /// RAM and this test takes one every few quanta, so sizing the board to the
 /// workload is what makes the comparison cheap enough to run on every commit.
 fn board(engine: &str, tag: &str) -> Machine {
+    let catalog = common::catalog();
     let firmware: Vec<u8> = PROGRAM.iter().flat_map(|w| w.to_le_bytes()).collect();
-    let entry = catalog::machine("riscv-virt").expect("this build ships riscv-virt");
-    let mut options = catalog::build_options().expect("the catalog agrees with itself");
+    let entry = catalog
+        .machine("riscv-virt")
+        .expect("this build ships riscv-virt");
+    let mut options = catalog.build_options();
     options
         .realize
         .media
@@ -97,8 +100,7 @@ fn board(engine: &str, tag: &str) -> Machine {
         .resolve
         .params
         .push((String::from("power"), format!("test.engines.{tag}")));
-    let registry = catalog::registry().expect("a registry");
-    crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .unwrap_or_else(|e| panic!("riscv-virt does not build with engine={engine}: {e}"))
 }
 
@@ -144,6 +146,7 @@ fn every_engine_hashes_to_the_same_machine_at_every_checkpoint() {
 
 #[test]
 fn the_engine_property_is_read_rather_than_accepted_and_ignored() {
+    let catalog = common::catalog();
     // The comparison above passes trivially if `engine` reaches nothing, which
     // is exactly the state this work found the crate in — so the property has
     // to be shown to be *load-bearing*. Two halves: a value nothing implements
@@ -151,8 +154,8 @@ fn the_engine_property_is_read_rather_than_accepted_and_ignored() {
     // harts. (That the JIT board really executes translated blocks is asserted
     // one level down, where the count is reachable:
     // `cpu::riscv::engine::tests::a_translated_hart_and_an_interpreted_one_agree_on_every_column`.)
-    let entry = catalog::machine("riscv-virt").expect("shipped");
-    let mut options = catalog::build_options().expect("catalog");
+    let entry = catalog.machine("riscv-virt").expect("shipped");
+    let mut options = catalog.build_options();
     let firmware: Vec<u8> = PROGRAM.iter().flat_map(|w| w.to_le_bytes()).collect();
     options
         .realize
@@ -165,8 +168,7 @@ fn the_engine_property_is_read_rather_than_accepted_and_ignored() {
         .resolve
         .params
         .push((String::from("engine"), String::from("tier1")));
-    let registry = catalog::registry().expect("a registry");
-    let err = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let err = rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .expect_err("an engine nothing implements must be refused, not ignored");
     let text = err.to_string();
     assert!(

@@ -33,9 +33,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::common::machine::Machine;
 use rsemu_core::dev::medium::{Medium, Snapshot};
 use rsemu_core::device::ResetKind;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 use rsemu_dev_storage::blk::{Image, ImageOptions};
@@ -106,6 +106,7 @@ fn board(name: &str) -> (Machine, Arc<Image>, PathBuf) {
 
 /// [`board`], with the image's capacity chosen by the caller.
 fn board_sized(name: &str, bytes: u64) -> (Machine, Arc<Image>, PathBuf) {
+    let catalog = common::catalog();
     let path = scratch(&format!("{name}.qcow2"));
     let image = Arc::new(
         Image::open(&path, &ImageOptions::new().create(bytes)).expect("a qcow2 is created"),
@@ -119,8 +120,7 @@ fn board_sized(name: &str, bytes: u64) -> (Machine, Arc<Image>, PathBuf) {
     }
     image.flush().expect("the host takes it");
 
-    let mut options =
-        crate::common::machine::catalog::build_options().expect("this build's options");
+    let mut options = catalog.build_options();
     // What `rsemu run riscv-virt --drive disk=root.qcow2` does, and the whole
     // of what it does: the machine file still names a media slot and never a
     // host path.
@@ -139,11 +139,9 @@ fn board_sized(name: &str, bytes: u64) -> (Machine, Arc<Image>, PathBuf) {
         .with_param("console", console)
         .with_param("power", power);
 
-    let registry = crate::common::machine::catalog::registry().expect("this build's registry");
-    let entry =
-        crate::common::machine::catalog::machine("riscv-virt").expect("this build ships it");
+    let entry = catalog.machine("riscv-virt").expect("this build ships it");
     let mut machine =
-        match crate::common::machine::build(entry.name, entry.source, &registry, &options) {
+        match rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options) {
             Ok(m) => m,
             Err(e) => panic!("riscv-virt does not realize: {e}"),
         };
@@ -600,10 +598,10 @@ fn a_snapshot_references_the_image_and_round_trips_to_the_same_hash() {
 
 #[test]
 fn the_media_slot_path_still_gives_a_disk_of_the_machine_files_size() {
+    let catalog = common::catalog();
     // The `no_std` contract, unchanged: bytes bound to a named media slot, no
     // host file anywhere, and the machine file's `storage` is the capacity.
-    let mut options =
-        crate::common::machine::catalog::build_options().expect("this build's options");
+    let mut options = catalog.build_options();
     let front = stamp(0);
     options.realize.media.insert("disk", front.clone());
     options.realize.media.insert("firmware", Vec::new());
@@ -613,9 +611,8 @@ fn the_media_slot_path_still_gives_a_disk_of_the_machine_files_size() {
     let options = options
         .with_param("console", "test.riscv.virtio.slot.console")
         .with_param("power", "test.riscv.virtio.slot.power");
-    let registry = crate::common::machine::catalog::registry().expect("this build's registry");
-    let entry = crate::common::machine::catalog::machine("riscv-virt").expect("shipped");
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let entry = catalog.machine("riscv-virt").expect("shipped");
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options)
         .expect("riscv-virt realizes on a media slot");
     m.reset(ResetKind::Cold);
     m.sweep();

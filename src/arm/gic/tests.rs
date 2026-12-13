@@ -1,7 +1,7 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::{AtomicU32, Ordering};
-use crate::core::wire::{Wire, WireIdAllocator};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::{AtomicU32, Ordering};
+use rsemu_core::wire::{Wire, WireIdAllocator};
 
 /// A sink that records the last level it was told.
 #[derive(Debug, Default)]
@@ -526,8 +526,8 @@ fn a_multiprocessor_block_that_names_no_processors_is_refused() {
     // And a list that does not agree with the count.
     let props = Props::new().with("cpus", 2u64).with(
         "processors",
-        alloc::vec![crate::core::props::Value::Link(
-            crate::core::props::Link::new("cpu0").unwrap(),
+        alloc::vec![rsemu_core::props::Value::Link(
+            rsemu_core::props::Link::new("cpu0").unwrap(),
         )],
     );
     assert!(Gic::new(&props).is_err(), "one name for two interfaces");

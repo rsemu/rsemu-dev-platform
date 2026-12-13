@@ -1,8 +1,8 @@
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::AtomicU64;
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-use crate::dev::net::link::NetPort;
+use crate::net::link::NetPort;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::AtomicU64;
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
 /// A wire sink that remembers the last level it was driven to.
 #[derive(Debug, Default)]
@@ -658,12 +658,12 @@ fn a_snapshot_round_trips_to_an_identical_state_hash() {
 fn the_link_is_told_the_address_the_driver_programs() {
     let b = board();
     // Realize alone publishes the PROM's address.
-    let hosts = crate::core::hosts::HostObjects::new();
-    let mut deferred = crate::core::device::Deferred::new();
+    let hosts = rsemu_core::hosts::HostObjects::new();
+    let mut deferred = rsemu_core::device::Deferred::new();
     b.card
         .realize(&mut RealizeCtx::new(
             "nic",
-            crate::core::space::RequesterId::ANONYMOUS,
+            rsemu_core::space::RequesterId::ANONYMOUS,
             &mut deferred,
             &hosts,
         ))

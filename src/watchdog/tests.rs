@@ -2,10 +2,10 @@ use super::*;
 
 #[test]
 fn an_expiry_is_reported_on_the_log_port() {
-    let port = Arc::new(crate::host::chardev::CharPort::new());
+    let port = Arc::new(rsemu_core::host::chardev::CharPort::new());
     let mut w = PinWatchdog::with_timeout(100);
     Arc::get_mut(&mut w.shared).unwrap().log =
-        Some(Arc::clone(&port) as Arc<dyn crate::host::chardev::CharDevice>);
+        Some(Arc::clone(&port) as Arc<dyn rsemu_core::host::chardev::CharDevice>);
     w.shared.kick(true);
     w.shared.advance_to(99);
     assert!(port.drain().is_empty());
@@ -45,7 +45,7 @@ fn a_held_level_is_not_a_kick() {
 
 #[test]
 fn a_forgotten_timeout_is_reported_as_missing_and_a_zero_one_as_out_of_range() {
-    use crate::core::props::Value;
+    use rsemu_core::props::Value;
     let missing = PinWatchdog::new(&Props::new()).unwrap_err();
     let text = alloc::format!("{missing}");
     assert!(
@@ -69,9 +69,9 @@ fn the_deadline_is_the_next_event() {
 }
 
 /// The build options and registry of the family this watchdog belongs to.
-fn platform_family() -> (crate::machine::BuildOptions, crate::core::Registry) {
-    let mut catalog = crate::machine::Catalog::new();
-    crate::dev::platform::register(&mut catalog).expect("the platform family composes");
+fn platform_family() -> (rsemu_core::machine::BuildOptions, rsemu_core::Registry) {
+    let mut catalog = rsemu_core::machine::Catalog::new();
+    crate::register(&mut catalog).expect("the platform family composes");
     (catalog.build_options(), catalog.registry().clone())
 }
 
@@ -86,12 +86,12 @@ fn run_for_honours_a_requested_board_reset() {
   object wdt "watchdog.pin" { clock = tick, timeout = 10, scope = "machine" }
 }"#;
     let (options, registry) = platform_family();
-    let mut machine = crate::machine::build("resettable.machine", TEXT, &registry, &options)
+    let mut machine = rsemu_core::machine::build("resettable.machine", TEXT, &registry, &options)
         .expect("a watchdog and a clock are a machine");
     let request = alloc::sync::Arc::clone(machine.reset_request().expect("the machine's request"));
     request.request();
     machine
-        .run_for(crate::core::clock::GlobalTime::from_nanos(5_000_000))
+        .run_for(rsemu_core::clock::GlobalTime::from_nanos(5_000_000))
         .expect("runs");
     assert_eq!(
         request.take(),
@@ -102,26 +102,26 @@ fn run_for_honours_a_requested_board_reset() {
     assert_eq!(machine.requested_resets(), 1);
     assert_eq!(
         machine.last_requested_reset(),
-        Some(crate::core::device::ResetKind::Warm)
+        Some(rsemu_core::device::ResetKind::Warm)
     );
     // A wake outranks a warm request made in the same quantum, and it is one
     // reset, not two.
     request.request();
     request.request_wake();
     machine
-        .run_for(crate::core::clock::GlobalTime::from_nanos(5_000_000))
+        .run_for(rsemu_core::clock::GlobalTime::from_nanos(5_000_000))
         .expect("runs");
     assert_eq!(machine.requested_resets(), 2);
     assert_eq!(
         machine.last_requested_reset(),
-        Some(crate::core::device::ResetKind::Wake)
+        Some(rsemu_core::device::ResetKind::Wake)
     );
     // A reset the caller performs itself is not a requested one.
-    machine.reset(crate::core::device::ResetKind::Warm);
+    machine.reset(rsemu_core::device::ResetKind::Warm);
     assert_eq!(machine.requested_resets(), 2);
     // Nor does a run in which nothing asked.
     machine
-        .run_for(crate::core::clock::GlobalTime::from_nanos(5_000_000))
+        .run_for(rsemu_core::clock::GlobalTime::from_nanos(5_000_000))
         .expect("runs");
     assert_eq!(machine.requested_resets(), 2);
 }
@@ -137,7 +137,7 @@ fn machines_built_from_one_options_value_reset_independently() {
 }"#;
     let (options, registry) = platform_family();
     let build = || {
-        crate::machine::build("resettable.machine", TEXT, &registry, &options)
+        rsemu_core::machine::build("resettable.machine", TEXT, &registry, &options)
             .expect("a watchdog and a clock are a machine")
     };
     let mut asked = build();
@@ -148,7 +148,7 @@ fn machines_built_from_one_options_value_reset_independently() {
         other.reset_request().expect("a request")
     ));
     assert!(
-        crate::core::device::MachineReset::open(&options.realize.hosts)
+        rsemu_core::device::MachineReset::open(&options.realize.hosts)
             .map(|shared| !alloc::sync::Arc::ptr_eq(&shared, &request))
             .unwrap_or(true),
         "the request is not filed in the shared table"
@@ -156,11 +156,11 @@ fn machines_built_from_one_options_value_reset_independently() {
     request.request();
     // The other machine runs first and must leave the request where it is.
     other
-        .run_for(crate::core::clock::GlobalTime::from_nanos(1_000_000))
+        .run_for(rsemu_core::clock::GlobalTime::from_nanos(1_000_000))
         .expect("runs");
     assert_eq!(other.requested_resets(), 0);
     asked
-        .run_for(crate::core::clock::GlobalTime::from_nanos(1_000_000))
+        .run_for(rsemu_core::clock::GlobalTime::from_nanos(1_000_000))
         .expect("runs");
     assert_eq!(asked.requested_resets(), 1);
     assert_eq!(other.requested_resets(), 0);
@@ -168,7 +168,7 @@ fn machines_built_from_one_options_value_reset_independently() {
     // A chip-scoped request is the machine's own just the same.
     request.request_scope("wdt");
     other
-        .run_for(crate::core::clock::GlobalTime::from_nanos(1_000_000))
+        .run_for(rsemu_core::clock::GlobalTime::from_nanos(1_000_000))
         .expect("runs");
     assert_eq!(
         request.take_scopes(),

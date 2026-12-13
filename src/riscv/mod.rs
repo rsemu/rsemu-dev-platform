@@ -9,13 +9,13 @@
 //!
 //! Neither the console nor virtio is **in** this module, and for the same
 //! reason. The serial port is a 16550, which is nobody's board's chip, and it
-//! lives in [`dev::uart::ns16550`](crate::dev::uart) where `pc64` and `q35`
+//! lives in [`dev::uart::ns16550`](crate::uart) where `pc64` and `q35`
 //! reach it without linking a PLIC; virtio is an OASIS standard that names no
-//! architecture, and it lives in [`dev::virtio`](crate::dev::virtio) where an
+//! architecture, and it lives in [`dev::virtio`](crate::virtio) where an
 //! AArch64 board reaches it without linking a CLINT. What *is* board-specific
 //! about each of them — the `ns16550a` and `virtio,mmio` nodes [`dt`]
 //! describes them with — is a `dev-riscv` block in those files, exactly as
-//! [`dev::flash::cfi`](crate::dev::flash)'s `cfi-flash` node is.
+//! [`dev::flash::cfi`](rsemu_dev_storage::flash)'s `cfi-flash` node is.
 //!
 //! | Module | Covers |
 //! | --- | --- |
@@ -56,9 +56,9 @@
 //!
 //! * A GICv2 *banks* its low 32 interrupt ids and an x86 local APIC has one
 //!   architectural page for every processor, so both had to be taught to
-//!   demultiplex on [`MemAttrs::requester`](crate::core::space::MemAttrs) —
+//!   demultiplex on [`MemAttrs::requester`](rsemu_core::space::MemAttrs) —
 //!   resolved from the machine file through
-//!   [`BindCtx::peer`](crate::machine::BindCtx::peer).
+//!   [`BindCtx::peer`](rsemu_core::machine::BindCtx::peer).
 //! * RISC-V gives every hart its **own addresses**. `msip` is at `4*hart` and
 //!   `mtimecmp` at `0x4000 + 8*hart` (ACLINT), and a PLIC context has its own
 //!   enable array, threshold and claim register (PLIC specification §3). A
@@ -76,7 +76,7 @@
 //! the exclusive monitor is per hart, so `lr`/`sc` between two harts is not
 //! sound yet.
 //!
-//! The two flash banks are [`crate::dev::flash::cfi`] rather than anything in
+//! The two flash banks are [`rsemu_dev_storage::flash::cfi`] rather than anything in
 //! this module: a CFI part is not a RISC-V device, and the board simply maps
 //! two of them. What *is* board-specific is that they appear in the generated
 //! tree as `cfi-flash` nodes, which is how a UEFI build finds its variable
@@ -144,8 +144,8 @@ pub use syscon::Syscon;
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if a name is already claimed.
-pub fn register(registry: &mut crate::core::Registry) -> crate::core::Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if a name is already claimed.
+pub fn register(registry: &mut rsemu_core::Registry) -> rsemu_core::Result<()> {
     clint::register(registry)?;
     plic::register(registry)?;
     syscon::register(registry)?;
@@ -158,7 +158,7 @@ pub fn register(registry: &mut crate::core::Registry) -> crate::core::Result<()>
 /// # Errors
 ///
 /// As [`register`].
-pub fn bind(bindings: &mut crate::machine::Bindings) -> crate::core::Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> rsemu_core::Result<()> {
     clint::bind(bindings)?;
     plic::bind(bindings)?;
     syscon::bind(bindings)?;
@@ -168,7 +168,7 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> crate::core::Result<()> 
 
 /// Every board class's validator schema.
 #[must_use]
-pub fn schemas() -> alloc::vec::Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> alloc::vec::Vec<rsemu_core::machine::validate::ClassSchema> {
     alloc::vec![
         clint::schema(),
         plic::schema(),

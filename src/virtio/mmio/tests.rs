@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::space::{RamStore, Region as CoreRegion};
-use crate::core::value::Width as W;
+use rsemu_core::space::{RamStore, Region as CoreRegion};
+use rsemu_core::value::Width as W;
 
 /// A transport over a backend that records what it was asked to do.
 #[derive(Debug, Default)]
@@ -122,7 +122,7 @@ impl Fixture {
         self.poke(
             DESC + 12,
             W::U16,
-            u64::from(crate::dev::virtio::queue::DESC_F_WRITE),
+            u64::from(crate::virtio::queue::DESC_F_WRITE),
         );
         self.poke(DESC + 14, W::U16, 0);
         self.poke(AVAIL + 4, W::U16, 0);
@@ -431,7 +431,7 @@ fn a_descriptor_aimed_at_this_devices_own_doorbell_does_not_recurse() {
     poke(
         DESC + 12,
         W::U16,
-        u64::from(crate::dev::virtio::queue::DESC_F_WRITE),
+        u64::from(crate::virtio::queue::DESC_F_WRITE),
     );
     poke(DESC + 14, W::U16, 0);
     poke(AVAIL + 4, W::U16, 0);
@@ -452,7 +452,7 @@ fn a_descriptor_aimed_at_this_devices_own_doorbell_does_not_recurse() {
 
 #[test]
 fn a_snapshot_round_trips_the_transport() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     let saved = Fixture::new();
     saved.bring_up();
@@ -492,7 +492,7 @@ fn a_snapshot_round_trips_the_transport() {
 
 #[test]
 fn a_snapshot_with_a_queue_size_no_driver_could_have_set_is_refused() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     // `QueueNum` is clamped to `QueueNumMax` and must be a power of two
     // when a driver writes it; a snapshot has to meet the same bar,

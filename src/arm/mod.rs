@@ -16,12 +16,12 @@
 //! | [`dt`] | the device tree *generator*, which walks the realized machine |
 //! | [`boot`] | the reset vector, and where the generated tree lands |
 //! | [`loader`] | putting a kernel or a ramdisk into guest memory |
-//! | [`mpcore`] | the Cortex-A9 MPCore private region: SCU, global timer, private timers and watchdogs (`dev-arm-mpcore`) |
-//! | [`l2c310`] | the L2C-310 (PL310) level 2 cache controller's register file (`dev-arm-l2c310`) |
+//! | [`mpcore`](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/arm/mpcore/) | the Cortex-A9 MPCore private region: SCU, global timer, private timers and watchdogs (`dev-arm-mpcore`) |
+//! | [`l2c310`](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/arm/l2c310/) | the L2C-310 (PL310) level 2 cache controller's register file (`dev-arm-l2c310`) |
 //!
 //! PSCI itself is **not** here, and could not be: `SMC` and `HVC` are
 //! instructions, so the handler is in
-//! [`cpu::arm::a64::psci`](crate::cpu::arm::a64::psci) where the register file
+//! [`cpu::arm::a64::psci`](https://docs.rs/rsemu-cpu-arm/latest/rsemu_cpu_arm/a64/psci/) where the register file
 //! is. What is here is [`power`], the board's answer to the two requests that
 //! have to leave the core.
 //!
@@ -62,7 +62,7 @@
 //! * **Linux off a disk.** With `arm64-rootfs`'s two fixtures — an **ext4
 //!   filesystem** and an initramfs carrying the kernel's own `virtio_mmio`,
 //!   `virtio_blk` and `ext4` modules — the kernel claims the board's
-//!   [`virtio`](crate::dev::virtio) block device at `0x0a000000`, mounts
+//!   [`virtio`](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/virtio/) block device at `0x0a000000`, mounts
 //!   `/dev/vda` and `switch_root`s onto it. The shell that comes up is running
 //!   from the disk and the ramdisk has been freed:
 //!
@@ -95,14 +95,14 @@
 //!
 //! # What this module is not
 //!
-//! The DTB *format* is not here. It is [`core::dt::fdt`](crate::core::dt::fdt) (also
+//! The DTB *format* is not here. It is [`core::dt::fdt`](rsemu_core::dt::fdt) (also
 //! `dev::fdt`), and this module's [`dt`] is one of the two generators that write
-//! through it — the other being [`dev::riscv::dt`](crate::dev::riscv::dt).
+//! through it — the other being [`dev::riscv::dt`](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/riscv/dt/).
 //! Chapter 5 of the Devicetree Specification describes a container that knows
 //! nothing about the architecture inside it; which nodes go in the container
 //! is entirely this board's business.
 //!
-//! virtio is not here either: [`dev::virtio`](crate::dev::virtio), behind
+//! virtio is not here either: [`dev::virtio`](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/virtio/), behind
 //! `dev-virtio`, which is what this board's disk is. What *is* board-specific
 //! about a virtio device — the `virtio,mmio` node [`dt`] describes it with —
 //! is a `dev-arm` block inside that module, exactly as `dev::arm::pl011`'s
@@ -114,7 +114,7 @@
 //! agree about the type stored under it, and these two do not (one carries an
 //! exit code a syscon can report and PSCI has no way to express).
 //!
-//! [`HostKind`]: crate::core::hosts::HostKind
+//! [`HostKind`]: rsemu_core::hosts::HostKind
 //!
 //! # Provenance
 //!
@@ -163,8 +163,8 @@ pub use power::Power;
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if a name is already claimed.
-pub fn register(registry: &mut crate::core::Registry) -> crate::core::Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if a name is already claimed.
+pub fn register(registry: &mut rsemu_core::Registry) -> rsemu_core::Result<()> {
     gic::register(registry)?;
     pl011::register(registry)?;
     power::register(registry)?;
@@ -181,7 +181,7 @@ pub fn register(registry: &mut crate::core::Registry) -> crate::core::Result<()>
 /// # Errors
 ///
 /// As [`register`].
-pub fn bind(bindings: &mut crate::machine::Bindings) -> crate::core::Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> rsemu_core::Result<()> {
     gic::bind(bindings)?;
     pl011::bind(bindings)?;
     power::bind(bindings)?;
@@ -195,7 +195,7 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> crate::core::Result<()> 
 
 /// Every board class's validator schema.
 #[must_use]
-pub fn schemas() -> alloc::vec::Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> alloc::vec::Vec<rsemu_core::machine::validate::ClassSchema> {
     #[allow(unused_mut)]
     let mut out = alloc::vec![
         gic::schema(),

@@ -17,8 +17,8 @@
 
 mod common;
 
-use crate::common::machine::{BuildOptions, Machine, catalog};
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::{BuildOptions, Machine};
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -38,12 +38,12 @@ fn parked() -> Vec<u8> {
 }
 
 fn boot(tag: &str) -> Machine {
+    let catalog = common::catalog();
     let mut options = BuildOptions::new()
-        .with_classes(catalog::classes())
-        .with_bindings(catalog::bindings().expect("this build's bindings"));
+        .with_classes(catalog.classes().clone())
+        .with_bindings(catalog.bindings().clone());
     options.realize.media.insert("flash", parked());
-    let registry = catalog::registry().expect("this build's registry");
-    crate::common::machine::build(tag, BOARD, &registry, &options)
+    rsemu_core::machine::build(tag, BOARD, catalog.registry(), &options)
         .unwrap_or_else(|e| panic!("the board does not realize: {e}"))
 }
 

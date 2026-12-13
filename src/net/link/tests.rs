@@ -74,10 +74,10 @@ fn a_loopback_port_hands_a_transmission_back_after_its_latency() {
 fn a_frame_reaches_the_port_through_the_record_seam() {
     // The conversion, in one test: the host posts a frame and nothing
     // happens until the machine drains the recorder at a round boundary.
-    use crate::core::clock::GlobalTime;
-    use crate::core::record::Recorder;
+    use rsemu_core::clock::GlobalTime;
+    use rsemu_core::record::Recorder;
 
-    let hosts = crate::core::hosts::HostObjects::new();
+    let hosts = rsemu_core::hosts::HostObjects::new();
     let port = ports::open(&hosts, "net0").unwrap();
     let recorder = Recorder::recording();
     recorder
@@ -142,7 +142,7 @@ fn the_carrier_and_the_address_are_part_of_the_seam() {
 
 #[test]
 fn a_name_reaches_the_same_port_from_both_ends() {
-    let hosts = crate::core::hosts::HostObjects::new();
+    let hosts = rsemu_core::hosts::HostObjects::new();
     let device_end: Arc<dyn NetLink> = ports::open(&hosts, "net0").unwrap();
     let host_end = ports::open(&hosts, "net0").unwrap();
     host_end.deliver(b"frame");
@@ -156,8 +156,8 @@ fn a_name_reaches_the_same_port_from_both_ends() {
 
 #[test]
 fn two_builds_with_one_port_name_are_two_ports() {
-    let left = crate::core::hosts::HostObjects::new();
-    let right = crate::core::hosts::HostObjects::new();
+    let left = rsemu_core::hosts::HostObjects::new();
+    let right = rsemu_core::hosts::HostObjects::new();
     let a = ports::open(&left, "net0").unwrap();
     let b = ports::open(&right, "net0").unwrap();
     assert!(!Arc::ptr_eq(&a, &b));

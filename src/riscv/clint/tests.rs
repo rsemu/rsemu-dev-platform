@@ -1,8 +1,8 @@
 use super::*;
-use crate::core::props::Value;
-use crate::core::sched::TickCursor;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+use rsemu_core::props::Value;
+use rsemu_core::sched::TickCursor;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
 fn clint() -> Clint {
     Clint::with_harts(2, DEFAULT_TIMEBASE_HZ)
@@ -31,7 +31,7 @@ fn write32(c: &Clint, offset: u64, value: u32) {
 /// A sink that just records the last level it was told.
 #[derive(Debug, Default)]
 struct Probe {
-    level: crate::core::sync::AtomicU32,
+    level: rsemu_core::sync::AtomicU32,
 }
 
 impl WireSink for Probe {

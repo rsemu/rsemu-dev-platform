@@ -58,8 +58,8 @@ mod common;
 use std::sync::Arc;
 use std::time::Instant;
 
-use crate::common::machine::{Machine, catalog};
 use rsemu_core::host::chardev::{CharPort, ports};
+use rsemu_core::machine::Machine;
 use rsemu_dev_platform::arm::power::{Request, Signal, signals};
 
 /// The kernel `Image`, if one was named.
@@ -127,9 +127,10 @@ fn board(kernel: &[u8], initrd: &[u8]) -> Board {
 }
 
 fn board_with_disk(kernel: &[u8], initrd: &[u8], disk: &[u8]) -> Board {
-    let entry = catalog::machine("arm64-virt").expect("this build ships it");
-    let options = catalog::build_options()
-        .expect("the catalog agrees with itself")
+    let catalog = common::catalog();
+    let entry = catalog.machine("arm64-virt").expect("this build ships it");
+    let options = catalog
+        .build_options()
         .with_media("kernel", kernel)
         .with_media("initrd", initrd)
         .with_media("disk", disk)
@@ -147,12 +148,11 @@ fn board_with_disk(kernel: &[u8], initrd: &[u8], disk: &[u8]) -> Board {
                 "earlycon=pl011,0x9000000 console=ttyAMA0 rdinit=/init",
             ),
         );
-    let registry = catalog::registry().expect("a registry");
-    let machine = match crate::common::machine::build(entry.name, entry.source, &registry, &options)
-    {
-        Ok(m) => m,
-        Err(e) => panic!("arm64-virt does not build: {e}"),
-    };
+    let machine =
+        match rsemu_core::machine::build(entry.name, entry.source, catalog.registry(), &options) {
+            Ok(m) => m,
+            Err(e) => panic!("arm64-virt does not build: {e}"),
+        };
     Board {
         console: ports::open(&options.realize.hosts, "console").expect("the PL011 opened it"),
         power: signals::open(&options.realize.hosts, "power").expect("the controller opened it"),

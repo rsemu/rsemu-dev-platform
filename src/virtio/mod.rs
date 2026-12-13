@@ -33,12 +33,12 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, Export, ExportId, PropertySpec};
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::RamStore;
-use crate::core::state::{ChunkReader, ChunkWriter};
-use crate::dev::medium::Medium;
+use rsemu_core::dev::medium::Medium;
+use rsemu_core::device::{Device, DeviceClass, Export, ExportId, PropertySpec};
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::RamStore;
+use rsemu_core::state::{ChunkReader, ChunkWriter};
 
 use queue::{Descriptor, Queue};
 
@@ -169,15 +169,15 @@ pub const DEFAULT_SLOT: &str = "disk";
 ///
 /// # Errors
 ///
-/// [`Error::Property`](crate::core::Error::Property) if neither `size` nor
+/// [`Error::Property`](rsemu_core::Error::Property) if neither `size` nor
 /// `image` nor a host medium supplied anything, or if a property this class
-/// does not know was given; [`Error::Config`](crate::core::Error::Config) if
+/// does not know was given; [`Error::Config`](rsemu_core::Error::Config) if
 /// an installed medium's capacity is not a whole number of 512-byte sectors.
 pub fn blk_from_props(props: &Props) -> Result<VirtioMmio> {
     let mut r = props.reader();
     let media = r.optional_media("image")?;
-    let slot = media.map(crate::core::props::Media::name);
-    let image = media.map(crate::core::props::Media::to_bytes);
+    let slot = media.map(rsemu_core::props::Media::name);
+    let image = media.map(rsemu_core::props::Media::to_bytes);
     let size = r.or_size("size", 0)?;
     let serial = r.or("serial", String::from("rsemu-virtio"))?;
     let read_only = r.or("readonly", false)?;
@@ -189,7 +189,7 @@ pub fn blk_from_props(props: &Props) -> Result<VirtioMmio> {
     let supplied = match props.hosts() {
         Some(hosts) => {
             let name = slot.unwrap_or(DEFAULT_SLOT);
-            crate::dev::medium::get(hosts, name)?.and_then(|slot| slot.take())
+            rsemu_core::dev::medium::get(hosts, name)?.and_then(|slot| slot.take())
         }
         None => None,
     };
@@ -202,7 +202,7 @@ pub fn blk_from_props(props: &Props) -> Result<VirtioMmio> {
         (None, size, None) => size,
     };
     if bytes == 0 {
-        return Err(crate::core::Error::Property(String::from(
+        return Err(rsemu_core::Error::Property(String::from(
             "a `virtio.blk` needs a medium: give it a `size` (`size = 16M`) or an `image` \
              media slot, or both to pad an image out to a larger disk — or install one under \
              its media slot with `--drive disk=…`",
@@ -217,7 +217,7 @@ pub fn blk_from_props(props: &Props) -> Result<VirtioMmio> {
             let bytes = bytes.next_multiple_of(blk::SECTOR_SIZE);
             let store = RamStore::try_new(bytes)?;
             if let Some(image) = image {
-                RamStore::write_at(&store, 0, &image).map_err(|e| crate::core::Error::Config {
+                RamStore::write_at(&store, 0, &image).map_err(|e| rsemu_core::Error::Config {
                     at: String::from(BLK_CLASS_NAME),
                     message: alloc::format!("the bound image did not fit: {e}"),
                 })?;
@@ -236,7 +236,7 @@ pub fn blk_from_props(props: &Props) -> Result<VirtioMmio> {
 ///
 /// # Errors
 ///
-/// [`Error::Property`](crate::core::Error::Property) if a property this class
+/// [`Error::Property`](rsemu_core::Error::Property) if a property this class
 /// does not know was given.
 pub fn rng_from_props(props: &Props) -> Result<VirtioMmio> {
     let mut r = props.reader();
@@ -302,8 +302,8 @@ pub static RNG_CLASS: DeviceClass = DeviceClass {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if a name is already claimed.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if a name is already claimed.
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&BLK_CLASS)?;
     registry.add(&RNG_CLASS)
 }
@@ -313,15 +313,15 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// As [`register`].
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(BLK_CLASS_NAME, |props| Ok(Arc::new(blk_from_props(props)?)))?;
     bindings.bind(RNG_CLASS_NAME, |props| Ok(Arc::new(rng_from_props(props)?)))
 }
 
 /// What the validator should know about the virtio classes.
 #[must_use]
-pub fn schemas() -> Vec<crate::machine::validate::ClassSchema> {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schemas() -> Vec<rsemu_core::machine::validate::ClassSchema> {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     alloc::vec![
         ClassSchema::new(BLK_CLASS_NAME)
             .prop(PropSchema::new("size", ValueKind::Size))

@@ -26,10 +26,10 @@ frame there would put it in the guest's receive ring at a different guest cycle
 on every run. That is the non-deterministic input `CLAUDE.md` forbids, and it
 would make every state hash built on a machine with a NIC worthless.
 
-So the seam (`rsemu::dev::net::link::NetLink`) inverts it: an arriving frame is
+So the seam (`rsemu_dev_platform::net::link::NetLink`) inverts it: an arriving frame is
 queued **against a virtual tick** and the NIC *pulls* it out at a tick the
 scheduler chose. A `pktkit::L2Device` is then one implementation of that seam
-(`rsemu::dev::net::pktkit::PktkitLink`, which is itself an `L2Device` so it
+(`rsemu_dev_platform::net::pktkit::PktkitLink`, which is itself an `L2Device` so it
 plugs straight into an `L2Hub`), and hubs, NAT/slirp, TUN/TAP and tunnels do
 still come free. What is *not* reinvented is packet parsing: nothing under
 `dev/net/` knows what ARP or IP is.

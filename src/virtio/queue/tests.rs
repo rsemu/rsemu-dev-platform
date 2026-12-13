@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::space::{RamStore, Region};
 use alloc::sync::Arc;
+use rsemu_core::space::{RamStore, Region};
 
 /// A guest with 64 KiB at zero, and a queue laid out in it.
 struct Guest {

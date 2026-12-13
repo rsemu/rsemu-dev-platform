@@ -7,9 +7,9 @@
 //! applied in bytes.
 
 use super::*;
-use crate::core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
-use crate::core::value::Width;
-use crate::dev::virtio::queue::{DESC_F_NEXT, DESC_F_WRITE, Layout};
+use crate::virtio::queue::{DESC_F_NEXT, DESC_F_WRITE, Layout};
+use rsemu_core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
+use rsemu_core::value::Width;
 
 const DESC: u64 = 0x1000;
 const AVAIL: u64 = 0x2000;
@@ -294,11 +294,11 @@ fn a_medium_that_refuses_writes_read_only_protects_the_device_whatever_was_asked
         fn capacity(&self) -> u64 {
             self.0.len()
         }
-        fn read_at(&self, offset: u64, dst: &mut [u8]) -> crate::core::space::MemResult {
+        fn read_at(&self, offset: u64, dst: &mut [u8]) -> rsemu_core::space::MemResult {
             RamStore::read_at(&self.0, offset, dst)
         }
-        fn write_at(&self, _offset: u64, _src: &[u8]) -> crate::core::space::MemResult {
-            Err(crate::core::error::BusError::Protected)
+        fn write_at(&self, _offset: u64, _src: &[u8]) -> rsemu_core::space::MemResult {
+            Err(rsemu_core::error::BusError::Protected)
         }
         fn is_read_only(&self) -> bool {
             true
@@ -360,14 +360,14 @@ fn a_medium_that_cannot_be_made_durable_fails_the_flush() {
         fn capacity(&self) -> u64 {
             self.0.len()
         }
-        fn read_at(&self, offset: u64, dst: &mut [u8]) -> crate::core::space::MemResult {
+        fn read_at(&self, offset: u64, dst: &mut [u8]) -> rsemu_core::space::MemResult {
             RamStore::read_at(&self.0, offset, dst)
         }
-        fn write_at(&self, offset: u64, src: &[u8]) -> crate::core::space::MemResult {
+        fn write_at(&self, offset: u64, src: &[u8]) -> rsemu_core::space::MemResult {
             RamStore::write_at(&self.0, offset, src)
         }
-        fn flush(&self) -> crate::core::space::MemResult {
-            Err(crate::core::error::BusError::Unassigned)
+        fn flush(&self) -> rsemu_core::space::MemResult {
+            Err(rsemu_core::error::BusError::Unassigned)
         }
     }
     let g = Guest::new();
@@ -396,7 +396,7 @@ fn a_chain_with_no_status_byte_is_completed_rather_than_faulting() {
 
 #[test]
 fn a_snapshot_of_a_capturing_medium_carries_it() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     let g = Guest::new();
     let saved = disk(2);
@@ -435,8 +435,8 @@ fn a_snapshot_of_a_capturing_medium_carries_it() {
 
 #[test]
 fn a_snapshot_of_a_referencing_medium_records_its_identity_and_flushes_it() {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-    use crate::core::sync::Mutex;
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::sync::Mutex;
 
     /// A medium that references rather than captures, and counts its flushes.
     #[derive(Debug)]
@@ -450,13 +450,13 @@ fn a_snapshot_of_a_referencing_medium_records_its_identity_and_flushes_it() {
         fn capacity(&self) -> u64 {
             self.store.len()
         }
-        fn read_at(&self, offset: u64, dst: &mut [u8]) -> crate::core::space::MemResult {
+        fn read_at(&self, offset: u64, dst: &mut [u8]) -> rsemu_core::space::MemResult {
             RamStore::read_at(&self.store, offset, dst)
         }
-        fn write_at(&self, offset: u64, src: &[u8]) -> crate::core::space::MemResult {
+        fn write_at(&self, offset: u64, src: &[u8]) -> rsemu_core::space::MemResult {
             RamStore::write_at(&self.store, offset, src)
         }
-        fn flush(&self) -> crate::core::space::MemResult {
+        fn flush(&self) -> rsemu_core::space::MemResult {
             *self.flushes.lock() += 1;
             Ok(())
         }
@@ -523,7 +523,7 @@ fn a_snapshot_of_a_referencing_medium_records_its_identity_and_flushes_it() {
 
 #[test]
 fn a_medium_that_refuses_to_be_snapshotted_fails_the_save_loudly() {
-    use crate::core::state::{MachineShape, StateWriter};
+    use rsemu_core::state::{MachineShape, StateWriter};
 
     #[derive(Debug)]
     struct Refusing(RamStore);
@@ -531,10 +531,10 @@ fn a_medium_that_refuses_to_be_snapshotted_fails_the_save_loudly() {
         fn capacity(&self) -> u64 {
             self.0.len()
         }
-        fn read_at(&self, offset: u64, dst: &mut [u8]) -> crate::core::space::MemResult {
+        fn read_at(&self, offset: u64, dst: &mut [u8]) -> rsemu_core::space::MemResult {
             RamStore::read_at(&self.0, offset, dst)
         }
-        fn write_at(&self, offset: u64, src: &[u8]) -> crate::core::space::MemResult {
+        fn write_at(&self, offset: u64, src: &[u8]) -> rsemu_core::space::MemResult {
             RamStore::write_at(&self.0, offset, src)
         }
         fn snapshot(&self) -> Snapshot {

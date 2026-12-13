@@ -20,7 +20,7 @@
 //!   (high, then low) and the watchdog disarms until the next edge — the
 //!   rebooted firmware re-arms it by kicking.
 //! * With `scope = "machine"` the expiry also resets **every device**, warm
-//!   ([`MachineReset`](crate::core::device::MachineReset)): what a supervisor
+//!   ([`MachineReset`](rsemu_core::device::MachineReset)): what a supervisor
 //!   that holds a whole SoC in reset does, where a pin reaches only a core.
 //! * With `log = "port"` every expiry is reported, one line, on that
 //!   character port: a board that reboots has several ways to, and this says
@@ -35,14 +35,14 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{Level, WireId, WireSink, WireSource};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{Level, WireId, WireSink, WireSource};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "watchdog.pin";
@@ -77,10 +77,10 @@ struct Shared {
     out: Mutex<Option<WireSource>>,
     /// With `scope = "machine"`, the machine's reset request: the whole board
     /// resets, not only whatever `reset` is wired to.
-    machine: Mutex<Option<Arc<crate::core::device::MachineReset>>>,
+    machine: Mutex<Option<Arc<rsemu_core::device::MachineReset>>>,
     whole_machine: bool,
     /// Where an expiry is reported, if anywhere.
-    log: Option<Arc<dyn crate::host::chardev::CharDevice>>,
+    log: Option<Arc<dyn rsemu_core::host::chardev::CharDevice>>,
 }
 
 impl fmt::Debug for Shared {
@@ -189,8 +189,8 @@ impl PinWatchdog {
         let log = r.optional_str("log")?.map(ToString::to_string);
         r.finish()?;
         let log = match log {
-            Some(name) => Some(crate::host::chardev::ports::attach(props, &name)?
-                as Arc<dyn crate::host::chardev::CharDevice>),
+            Some(name) => Some(rsemu_core::host::chardev::ports::attach(props, &name)?
+                as Arc<dyn rsemu_core::host::chardev::CharDevice>),
             None => None,
         };
         let mut w = PinWatchdog::with_timeout(timeout);
@@ -286,7 +286,7 @@ impl Device for PinWatchdog {
         }
     }
 
-    fn sink(&self, port: &str, _sources: &[WireId]) -> Option<crate::core::device::SinkPin> {
+    fn sink(&self, port: &str, _sources: &[WireId]) -> Option<rsemu_core::device::SinkPin> {
         if port != KICK_PIN {
             return None;
         }
@@ -358,7 +358,7 @@ impl Instance for PinWatchdog {}
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -367,14 +367,14 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the name is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(PinWatchdog::new(props)?)))
 }
 
 /// The validator's view of this class.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
     ClassSchema::new(CLASS_NAME)
         .prop(PropSchema::new("timeout", ValueKind::Uint).required())
         .prop(PropSchema::new("scope", ValueKind::Str).values(&["pin", "machine"]))

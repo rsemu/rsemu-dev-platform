@@ -1,6 +1,6 @@
 use super::*;
-use crate::core::space::{RamStore, Region};
-use crate::host::chardev::CharPort;
+use rsemu_core::host::chardev::CharPort;
+use rsemu_core::space::{RamStore, Region};
 
 fn rig(ready: Option<(u64, Option<u32>)>) -> (LinuxPrintk, Arc<AddressSpace>, Arc<CharPort>) {
     let space = Arc::new(AddressSpace::new("mem", 32));
@@ -122,7 +122,7 @@ fn a_ready_word_alone_waits_for_it_to_move_and_a_reset_disarms() {
 
 #[test]
 fn a_trampoline_that_runs_off_the_address_space_is_a_property_error() {
-    use crate::core::props::Value;
+    use rsemu_core::props::Value;
     let props = |tramp_va: u64, write: bool| {
         let mut p = Props::new()
             .with("port", Value::Str("console".into()))
