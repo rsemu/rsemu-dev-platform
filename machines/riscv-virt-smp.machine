@@ -32,7 +32,7 @@
 # `machines/tests/smp-parallel.machine` is a two-hart board that does declare
 # it, and `tests/parallel_smp_boards.rs` is what runs it. What the mode buys,
 # what it gives up, and the atomicity gaps it makes reachable are all in
-# `docs/techniques/parallel-execution.md`.
+# `rsemu-core/docs/techniques/parallel-execution.md`.
 #
 # ---------------------------------------------------------------------------
 # 1. The CLINT and the PLIC were already per-hart, and that is architectural

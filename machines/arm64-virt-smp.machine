@@ -30,7 +30,7 @@
 # this file with `threading parallel` in it does the same with no flag. Debian's
 # arm64 kernel reports `smp: Brought up 1 node, 2 CPUs` either way. What that
 # buys, what it gives up, and the atomicity gaps it makes reachable are all in
-# `docs/techniques/parallel-execution.md`; the short version is that it is
+# `rsemu-core/docs/techniques/parallel-execution.md`; the short version is that it is
 # *slower* on a two-core board and that no golden can be taken from it.
 #
 # ---------------------------------------------------------------------------

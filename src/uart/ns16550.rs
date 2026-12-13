@@ -6,9 +6,9 @@
 //!   sheet (National Semiconductor). The register table, the DLAB latch, the
 //!   line- and modem-status bits, the FIFO control register and the interrupt
 //!   identification priorities all come from it.
-//! * `docs/devices/interrupts-timers.md`, and `docs/platforms/riscv-virt.md`,
-//!   `docs/platforms/pc64.md` and `docs/platforms/q35.md` for the three boards
-//!   that put one on a wire.
+//! * [Interrupts and timers](https://github.com/rsemu/rsemu-dev-stm32/blob/master/docs/devices/interrupts-timers.md) and the wiring in
+//!   `docs/platforms/riscv-virt.md`, `rsemu-dev-pc/docs/platforms/pc64.md`
+//!   and `rsemu-dev-pc/docs/platforms/q35.md`.
 //!
 //! # Why it is here and not under a board
 //!
