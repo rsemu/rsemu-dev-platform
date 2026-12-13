@@ -122,7 +122,7 @@ pub mod machines;
 // module.
 #[allow(unused_variables)]
 pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
-    c.family("dev-platform", |c| {
+    c.versioned_family("dev-platform", crate::VERSION, |c| {
         #[cfg(feature = "dev-arm")]
         c.add_classes(
             crate::dev::arm::register,
